@@ -15,7 +15,7 @@
  */
 (function () {
   const ICONS = window.CHI_ICONS;
-  const { CAT } = window.CHI;
+  const { CAT, CATS } = window.CHI;
   const FX = window.FX;
 
   const BIO_WORDS = 20;   // word cap for the bio sentence
@@ -27,11 +27,8 @@
   const GAP = 0.16;       // the least air between two graphics: they never touch, let alone overlap
   const BAR_DOT = 0.49;   // how far the mix dot hangs below the brand bar
 
-  // how each interest is said in the suggested sentence
-  const SHORT = {
-    ai: 'AI + HCI', access: 'Accessibility', health: 'Health', edu: 'Education', social: 'Social Computing', design: 'Design',
-    physical: 'Physical Interaction', spatial: 'Spatial Interaction', dataviz: 'Data Viz', playful: 'Play', privacy: 'Privacy', society: 'Society + Ethics',
-  };
+  // how each interest is said in the suggested sentence ("AI + HCI", "Data Viz"): kept with the domains, in data.js
+  const SHORT = Object.fromEntries(CATS.map(c => [c.id, c.short]));
 
   // Graphics that sit in a row beside the words. Sizes in em: width range, height, and
   // b = how far the bottom edge drops below the baseline.
@@ -122,8 +119,9 @@
   function unitsOf(words) {
     const units = [];
     words.forEach((w, i) => {
-      const prev = units[units.length - 1], before = words[i - 1];
-      const glue = prev && ((w.role === 'name' && prev.name) || w.role === 'num' || w.tail || (before.text === '+' && !prev.name));
+      const prev = units[units.length - 1], before = words[i - 1], after = words[i + 1];
+      const inName = w.text === '+' && before && before.role === 'name' && after && after.role === 'name'; // "Society + Ethics" is one name
+      const glue = prev && ((w.role === 'name' && prev.name) || inName || w.role === 'num' || w.tail || (before.text === '+' && !prev.name));
       if (glue) prev.items.push(w); else units.push({ items: [w], name: w.role === 'name' });
     });
     return units;
@@ -172,10 +170,11 @@
     return (row.w = x);
   }
   // The flourish under the k-th item of a row, measured from the row's left end and its baseline. It reaches
-  // a little past its word on both sides, but stops short of a graphic standing next to the word.
+  // a little past its word on both sides, but stops short of a graphic standing next to the word, and of the
+  // small "27" that hangs below the line after CHI.
   function swooshOf(row, k) {
     const it = row.items[k], z = row.z, prev = row.items[k - 1], next = row.items[k + 1];
-    const l = prev && prev.k === 'g' ? Math.max(0, Math.min(0.3 * z, gapOf(prev, it, z) - GAP)) : 0.3 * z;
+    const l = prev && (prev.k === 'g' || prev.role === 'num') ? Math.max(0, Math.min(0.3 * z, gapOf(prev, it, z) - GAP)) : 0.3 * z;
     const r = next && next.k === 'g' ? Math.max(0, Math.min(0.4 * z, gapOf(it, next, z) - GAP)) : 0.4 * z;
     return { x: it.rx - l, w: it.rw + l + r, up: 0.1 * z, down: 0.56 * z };
   }
@@ -342,9 +341,10 @@
     // Each interest's icon appears once: one of the first two as a big filled icon with an offset outline
     // (its box holds both), the other cut out of a colour block, any further ones as dot matrices.
     const images = (cr.images || []).filter(okImage).slice(0, MAX_IMAGES);
-    const flip = R() < 0.5, deck = [], bigs = [];
+    // (a group's badge always leads with its own icon as the big one: creative.lead = 'icon')
+    const flip = R() < 0.5, bigFirst = cr.lead === 'icon' || !flip, deck = [], bigs = [];
     ints.forEach((x, i) => {
-      if (i < 2 && (i === 0) !== flip) { const s = between(R, 2.3, 2.75); bigs.push({ type: 'icon', id: x.id, w: s, h: s }); }
+      if (i < 2 && (i === 0) === bigFirst) { const s = between(R, 2.3, 2.75); bigs.push({ type: 'icon', id: x.id, w: s, h: s }); }
       else deck.push(inline(i < 2 ? 'block' : 'dots', R, ints, u, { id: x.id, must: true }));
     });
     images.forEach((src, i) => {

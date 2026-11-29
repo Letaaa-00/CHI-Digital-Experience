@@ -9,19 +9,20 @@
   // icon animates; the rest stay upright, because a quarter turn would make them read as a different mark.
   // (Measured from the artwork: these five differ from their mirror images by under 3% of their area;
   // the next closest, Design, by 7%.)
+  // short is how the domain is said inside a creative badge's sentence ("… for AI + HCI + Design").
   const CATS = [
-    { id: 'ai',       name: 'AI + Human Interaction',            mix: [5, 65, 30] },
-    { id: 'access',   name: 'Accessibility',                     mix: [30, 15, 55] },
-    { id: 'health',   name: 'Health + Wellbeing',                mix: [20, 5, 75],  sym: true },
-    { id: 'edu',      name: 'Education',                         mix: [55, 20, 25], sym: true },
-    { id: 'social',   name: 'Social Computing',                  mix: [75, 5, 20],  sym: true },
-    { id: 'design',   name: 'Design + Experience',               mix: [20, 45, 35] },
-    { id: 'physical', name: 'Physical Interaction',              mix: [15, 75, 10] },
-    { id: 'spatial',  name: 'Spatial Interaction',               mix: [40, 50, 10] },
-    { id: 'dataviz',  name: 'Data Visualization',                mix: [5, 40, 55] },
-    { id: 'playful',  name: 'Playful Interaction',               mix: [40, 20, 40], sym: true },
-    { id: 'privacy',  name: 'Privacy + Security',                mix: [5, 25, 70],  sym: true },
-    { id: 'society',  name: 'Society, Ethics & Sustainability',  mix: [50, 0, 50] },
+    { id: 'ai',       name: 'AI + Human Interaction',            short: 'AI + HCI',            mix: [5, 65, 30] },
+    { id: 'access',   name: 'Accessibility',                     short: 'Accessibility',       mix: [30, 15, 55] },
+    { id: 'health',   name: 'Health + Wellbeing',                short: 'Health',              mix: [20, 5, 75],  sym: true },
+    { id: 'edu',      name: 'Education',                         short: 'Education',           mix: [55, 20, 25], sym: true },
+    { id: 'social',   name: 'Social Computing',                  short: 'Social Computing',    mix: [75, 5, 20],  sym: true },
+    { id: 'design',   name: 'Design + Experience',               short: 'Design',              mix: [20, 45, 35] },
+    { id: 'physical', name: 'Physical Interaction',              short: 'Physical Interaction', mix: [15, 75, 10] },
+    { id: 'spatial',  name: 'Spatial Interaction',               short: 'Spatial Interaction', mix: [40, 50, 10] },
+    { id: 'dataviz',  name: 'Data Visualization',                short: 'Data Viz',            mix: [5, 40, 55] },
+    { id: 'playful',  name: 'Playful Interaction',               short: 'Play',                mix: [40, 20, 40], sym: true },
+    { id: 'privacy',  name: 'Privacy + Security',                short: 'Privacy',             mix: [5, 25, 70],  sym: true },
+    { id: 'society',  name: 'Society, Ethics & Sustainability',  short: 'Society + Ethics',    mix: [50, 0, 50] },
   ];
   CATS.forEach(c => { c.color = window.CHI_ICONS[c.id].fill; });
   const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
@@ -247,9 +248,92 @@
   const LAST = ['A.', 'B.', 'C.', 'D.', 'F.', 'G.', 'H.', 'K.', 'L.', 'M.', 'N.', 'O.', 'P.', 'R.', 'S.', 'T.', 'V.', 'W.'];
   const LOOKING = ['Looking for collaborators', 'Happy to chat over coffee', 'First CHI — say hi', 'Hiring this year', 'Presenting on Wednesday', 'Here for the demos'];
 
+  /* Community Gallery — sample content, like the sessions above.
+
+     People: who is at CHI, and what for. Each has two interests (as a badge does) and a short bio: the one
+     sentence their creative badge is set from, twenty words at most ('' = the suggested sentence).
+     `at` lists what they are here for as [event, part, title of their own piece]; `links` the profiles they
+     share. No real profiles stand behind these people, so the app says so instead of opening anything.
+
+     Groups: one for everyone at CHI and one per domain, thirteen in all. `title` is the name set large on the
+     group's badge. `url` is the invitation link to its Slack or Discord: put the real link here once the
+     group exists. While it is empty the app says the link is not set up yet. */
+  const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const person = (name, role, a, b, bio, at, links) =>
+    ({ id: slug(name), name, role, ints: [a, b], bio, at: at.map(([event, part, title]) => ({ event, part, title: title || '' })), links: links.split(' ') });
+  const GALLERY = {
+    people: [
+      person('Alex Rivera', 'researcher', 'physical', 'playful', 'Hi! I am Alex Rivera knitting sleeves that carry a squeeze across an ocean. Try one at CHI 27',
+        [['e11', 'Paper', 'Soft Signals: Knitted Haptic Sleeves for Remote Co-Presence'], ['e08', 'Demo', 'Soft Signals — try the sleeve']], 'linkedin instagram'),
+      person('Ngozi Okafor', 'researcher', 'ai', 'social', 'Hello, I am Ngozi Okafor asking when people should trust a machine that talks back',
+        [['e02', 'Session chair']], 'linkedin'),
+      person('Leila Haddad', 'researcher', 'access', 'spatial', 'I am Leila Haddad building transit maps you can hear, with blind travellers, for CHI 27',
+        [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding With Blind Travellers']], 'linkedin'),
+      person('Kenji Ishida', 'researcher', 'physical', 'spatial', 'Hi! Kenji Ishida here making skin feel things that are not there at CHI 27',
+        [['e10', 'Paper', 'Phantom Textures: Rendering Roughness With Mid-Air Ultrasound']], 'linkedin instagram'),
+      person('Chipo Dlamini', 'practitioner', 'ai', 'design', 'I am Chipo Dlamini drawing with machines and arguing about who holds the pen',
+        [['e18', 'Paper', 'Whose Line Is It? Authorship in Human–AI Drawing']], 'linkedin instagram'),
+      person('Grace Adeyemi', 'researcher', 'health', 'social', 'Hi! I am Grace Adeyemi studying peer support, self-tracking and the limits of an app',
+        [['e21', 'Paper', 'After the App: Peer Support Beyond the Download']], 'linkedin'),
+      person('Yuki Tanaka', 'researcher', 'dataviz', 'physical', 'Yuki Tanaka here at CHI 27 turning data into things you can hold + wear',
+        [['e28', 'Paper', 'Wearing the Numbers: Data Jewellery for Personal Air Quality']], 'linkedin instagram'),
+      person('Zara Rahman', 'researcher', 'society', 'privacy', 'I am Zara Rahman reading the politics hidden in public service forms. Ask me at CHI 27',
+        [['e29', 'Paper', 'The Politics of the Form: Benefit Applications as Interfaces']], 'linkedin'),
+      person('Eva Novak', 'practitioner', 'privacy', 'ai', 'Hi! I am Eva Novak fixing consent pop-ups so that yes means yes',
+        [['e13', 'Paper', 'Yes Means Yes: Consent Prompts People Actually Read']], 'linkedin'),
+      person('Priya Ramanathan', 'educator', 'edu', 'ai', 'I am Priya Ramanathan watching what students do with AI tutors when nobody is looking',
+        [['e09', 'Session chair']], 'linkedin'),
+      person('Ida Sørensen', 'researcher', 'playful', 'society', 'Hey! Ida Sørensen here playing games about climate, seriously, at CHI 27',
+        [['e16', 'Paper', 'Seriously Playing: A Climate Game for City Councils']], 'linkedin instagram'),
+      person('Viktor Petrov', 'researcher', 'spatial', 'playful', 'I am Viktor Petrov walking through rooms that do not exist yet. XR at CHI 27',
+        [['e20', 'Paper', 'Ten Steps in a Small Room: Redirected Walking at Home']], 'linkedin'),
+      person('Sam Okonkwo', 'student', 'ai', 'edu', '',
+        [['e25', 'Poster', 'Reading the Room: How Students Describe AI Feedback to Each Other']], 'linkedin'),
+      person('Mei-Lin Zhou', 'student', 'design', 'health', 'Hi! I am Mei-Lin Zhou designing calmer waiting rooms. Poster A-031, come say hi',
+        [['e14', 'Poster', 'Calmer Waiting: Ambient Displays for Clinic Waiting Rooms']], 'linkedin instagram'),
+      person('Tomás Vega', 'student', 'dataviz', 'ai', 'I am Tomás Vega charting how newsrooms draw uncertainty at CHI 27',
+        [['e25', 'Poster', 'Maybe, Probably, Likely: How Newsrooms Draw Uncertainty']], 'linkedin'),
+      person('Aroha Ngata', 'practitioner', 'access', 'design', 'Hi! I am Aroha Ngata designing with elders, not for them',
+        [['e14', 'Poster', 'With, Not For: Co-Design Evenings With Elders']], 'linkedin'),
+      person('Bruna Ferreira', 'practitioner', 'spatial', 'ai', 'Hi! I am Bruna Ferreira prototyping mixed reality with cardboard and phones at CHI 27',
+        [['e15', 'Workshop organiser'], ['e41', 'Demo', 'Cardboard XR: A Mixed-Reality Kit for the Price of Lunch']], 'linkedin instagram'),
+      person('Jonas Weber', 'practitioner', 'playful', 'physical', 'Jonas Weber here building toys that argue back. Find me by the demos',
+        [['e08', 'Demo', 'Backchat: Toys That Argue Back']], 'linkedin instagram'),
+      person('Farah Siddiqui', 'researcher', 'ai', 'access', 'I am Farah Siddiqui making voice assistants that understand stammered speech',
+        [['e41', 'Demo', 'Take Your Time: A Voice Assistant for Stammered Speech']], 'linkedin'),
+      person('Rosa Castellanos', 'researcher', 'privacy', 'society', 'Hello! I am Rosa Castellanos moderating the consent panel. Bring questions and rebuttals',
+        [['e07', 'Panel moderator']], 'linkedin'),
+      person('Marta Tavares', 'practitioner', 'social', 'design', 'I am Marta Tavares sharing power, not just sticky notes, with communities at CHI 27',
+        [['e05', 'Workshop organiser']], 'linkedin'),
+      person('Olle Lindgren', 'researcher', 'society', 'dataviz', '',
+        [['e24', 'Panel moderator']], 'linkedin'),
+      person('Quentin Lemaire', 'educator', 'playful', 'design', 'Hi! Quentin Lemaire here teaching research with card decks, improv and toys',
+        [['e31', 'Workshop organiser']], 'linkedin instagram'),
+      person('Hana Kimura', 'educator', 'edu', 'social', 'Hi! I am Hana Kimura hosting first-timers at CHI 27. Nobody knows anybody yet',
+        [['e17', 'Meet-up host'], ['e23', 'Mentor']], 'linkedin'),
+    ],
+    groups: [
+      { id: 'everyone', name: 'Everyone at CHI', title: 'Everyone', cats: CATS.map(c => c.id), platform: 'Discord', url: '',
+        bio: 'Hi! We are Everyone at CHI 27. Twelve domains, one big room, all week' },
+    ].concat([
+      ['ai',       'Discord', 'We are AI + HCI at CHI 27, talking agents, models and who to trust'],
+      ['access',   'Slack',   'We are Accessibility at CHI 27. Access is the starting point, never the patch'],
+      ['health',   'Slack',   'We are Health at CHI 27, caring about bodies, minds and the data between'],
+      ['edu',      'Slack',   'We are Education at CHI 27, learning out loud with teachers, tutors and students'],
+      ['social',   'Slack',   'We are Social Computing at CHI 27, studying how people gather, argue and belong online'],
+      ['design',   'Discord', 'We are Design at CHI 27, sketching futures and testing them on real people'],
+      ['physical', 'Discord', 'We are Physical Interaction at CHI 27, making things you can touch, wear and knit'],
+      ['spatial',  'Discord', 'We are Spatial Interaction at CHI 27, building rooms, headsets and maps that fit bodies'],
+      ['dataviz',  'Slack',   'We are Data Viz at CHI 27, drawing numbers so people can question them'],
+      ['playful',  'Discord', 'We are Play at CHI 27, taking games, toys and fun very seriously'],
+      ['privacy',  'Slack',   'We are Privacy at CHI 27, asking who is watching and who said yes'],
+      ['society',  'Slack',   'We are Society + Ethics at CHI 27, asking what technology owes the planet'],
+    ].map(([id, platform, bio]) => ({ id, name: CAT[id].name, title: CAT[id].short, cats: [id], platform, url: '', bio }))),
+  };
+
   window.CHI = {
     BRAND, CATS, CAT, PILLARS, DAYS, TYPES, PROGRAMS, FLOORS, ROOM, EVENTS, EVENT, PRESENTERS, ROLES, TOPICS,
-    CLUSTERS, FIRST, LAST, LOOKING,
+    CLUSTERS, FIRST, LAST, LOOKING, GALLERY,
     INFO: {
       dates: 'May 10–14, 2027', city: 'Pittsburgh, PA', venue: 'David L. Lawrence Convention Center',
       address: '1000 Fort Duquesne Blvd, Pittsburgh, PA 15222', start: '2027-05-10T08:30:00-04:00',

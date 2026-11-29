@@ -244,13 +244,16 @@ ul, ol { list-style: none; }
 .evd__actions { display: grid; gap: 10px; margin-top: 20px; }
 
 /* ---------- menu ---------- */
-.menu { position: absolute; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; clip-path: circle(0 at calc(100% - 32px) 30px); transition: clip-path .55s var(--ease); }
+/* six entries, one of them two lines long: on a short screen the type and spacing tighten (further down),
+   and if it still does not fit the menu scrolls rather than lose its foot */
+.menu { position: absolute; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; clip-path: circle(0 at calc(100% - 32px) 30px); transition: clip-path .55s var(--ease); }
+.menu::-webkit-scrollbar { display: none; }
 .menu.is-on { clip-path: circle(150% at calc(100% - 32px) 30px); }
 .menu__top { display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 var(--pad); flex: none; }
-.menu__nav { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad); }
+.menu__nav { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad); }
 .menu__nav a { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; text-decoration: none; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(18px); transition: opacity .4s, transform .55s var(--ease), color .2s; transition-delay: calc(var(--i) * 45ms + 120ms); }
 .menu.is-on .menu__nav a, .menu.is-on .menu__foot { opacity: 1; transform: none; }
-.menu__nav b { font-size: clamp(36px, 11.5vw, 48px); font-weight: 900; letter-spacing: -.035em; line-height: 1.08; flex: 1; transition: transform .3s var(--ease); }
+.menu__nav b { font-size: clamp(30px, min(11.5vw, 6.6vh), 48px); font-size: clamp(30px, min(11.5vw, 6.6dvh), 48px); font-weight: 900; letter-spacing: -.035em; line-height: 1.08; flex: 1; transition: transform .3s var(--ease); }
 .menu__nav a:hover b { transform: translateX(8px); }
 .menu__nav .lbl { color: var(--muted); width: 22px; }
 .menu__nav a.is-cur b { -webkit-text-stroke: 3px #fff; color: var(--bg); paint-order: stroke fill; }
@@ -258,6 +261,10 @@ ul, ol { list-style: none; }
 .menu__foot { padding: 20px var(--pad) calc(24px + var(--safe-b)); display: grid; gap: 12px; font-size: var(--fs-sm); color: var(--text-2); opacity: 0; transform: translateY(18px); transition: opacity .4s, transform .55s var(--ease); transition-delay: 400ms; }
 .menu__foot b { color: #fff; }
 .menu__foot div { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+@media (max-height: 600px) {
+  .menu__nav a { padding: 5px 0; }
+  .menu__foot { gap: 6px; padding-top: 10px; padding-bottom: calc(12px + var(--safe-b)); }
+}
 
 /* ======================================================================
    Landing
@@ -1054,4 +1061,88 @@ ul, ol { list-style: none; }
   .hero__title { order: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 40px 40px var(--pad); }
   .hero__title h1 { font-size: clamp(56px, min(7.6vw, 13vh), 122px); font-size: clamp(56px, min(7.6vw, 13dvh), 122px); }
   .when, .when__row { border-top: 0; }
+}
+
+/* ======================================================================
+   Community Gallery (gallery.js): two views, People and Groups, and a page for each person and group.
+   Every card and page is built around a creative badge (.cb, set by creative.js), so the boxes that
+   hold one keep the badge's proportions, .73 wide to 1 tall.
+   ====================================================================== */
+.gallery__head { display: grid; gap: 18px; justify-items: start; padding: 22px var(--pad) 0; }
+.gallery__lede { padding: 14px var(--pad) 0; max-width: calc(60ch + var(--pad) * 2); color: var(--text-2); }
+.gallery .fchips { padding-top: 16px; padding-bottom: 6px; }
+.gallery__count { padding: 8px var(--pad) 0; color: var(--muted); }
+/* the People / Groups switch: the map's 3D / 2D pill, set in the page rather than floating over it */
+.seg--inline { position: relative; top: auto; left: auto; z-index: auto; transform: none; }
+.seg a { position: relative; z-index: 1; display: grid; place-items: center; height: 40px; min-width: 104px; padding: 0 18px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-decoration: none; color: var(--text-2); transition: color .25s; }
+.seg a.is-on { color: #000; }
+.gallery[data-view="groups"] .seg i { transform: translateX(100%); }
+
+/* the grid of badges: two to a row on a phone, more as the screen widens */
+.ggrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; padding: 16px var(--pad) 0; }
+.ggrid > .empty { grid-column: 1 / -1; margin: 0; }
+.gcard { display: grid; align-content: start; gap: 4px; min-width: 0; text-decoration: none; }
+.gcard__badge { position: relative; display: block; aspect-ratio: .73; margin-bottom: 6px; background: var(--surface); overflow: hidden; transition: transform .35s var(--spring), box-shadow .25s; }
+.gcard:hover .gcard__badge, .gcard:focus-visible .gcard__badge { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--c); }
+.gcard:focus-visible { outline: 0; }
+.gcard:focus-visible .gcard__badge { box-shadow: 0 0 0 2px #fff; }
+.gcard__n { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gcard__n b { font-size: var(--fs-md); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.gcard__n .tag { flex: none; margin: 0; }
+.gcard__s { color: var(--muted); }
+/* the one group for all of CHI is the large one: the full width of a phone, two by two on wider screens */
+.gcard--big { grid-column: 1 / -1; }
+
+/* a person or a group: the badge, then who they are */
+.gpage__badge { padding: 18px var(--pad) 0; }
+.gbadge { position: relative; max-width: 420px; margin: 0 auto; aspect-ratio: .73; background: var(--surface); overflow: hidden; animation: rise .6s var(--ease) both; }
+.gpage__body { display: grid; justify-items: start; padding: 24px var(--pad) 0; animation: rise .6s var(--ease) .08s both; }
+.gpage__body > .lbl:first-child { color: var(--c); }
+.gpage h1 { margin: 8px 0 14px; font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.gpage__bio { max-width: 36ch; font-size: var(--fs-lg); line-height: 1.38; color: #fff; text-wrap: pretty; }
+.gints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.gints a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-sm); font-weight: 500; line-height: 1.2; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+.gints .ico { flex: none; width: 16px; height: 16px; color: var(--c); transition: color .2s; }
+.gints a:hover { background: var(--c); border-color: var(--c); color: #000; }
+.gints a:hover .ico { color: #000; }
+.gpage__h { margin: 30px 0 10px; color: var(--muted); }
+.gats { display: grid; gap: 8px; width: 100%; }
+.gat { position: relative; display: grid; gap: 4px; width: 100%; padding: 14px 52px 14px 16px; background: var(--surface); border-left: 3px solid var(--c); transition: background .2s; }
+.gat:hover { background: var(--surface-2); }
+.gat .lbl b { font-weight: 500; color: var(--c); }
+.gat strong { font-size: var(--fs-md); font-weight: 700; line-height: 1.25; text-wrap: pretty; }
+.gat__in { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-2); }
+.gat__go { position: absolute; right: 14px; top: 50%; translate: 0 -50%; display: grid; }
+.gat__go .g { width: 20px; height: 20px; }
+.glinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.glinks .g { width: 16px; height: 16px; }
+.glinks .hint { margin: 0; max-width: 40ch; }
+.glinks + .hint { margin-top: 10px; }
+.gpage__edit { margin-top: 20px; }
+.gpage__edit .g { width: 18px; height: 18px; }
+/* the two link fields in the badge editor */
+.cbe__in { display: block; width: 100%; height: 48px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; font-size: var(--fs-md); color: #fff; outline: none; transition: border-color .2s; }
+.cbe__in::placeholder { color: #6e6e6e; }
+.cbe__in:focus { border-color: #fff; }
+.cbe__in[aria-invalid="true"] { border-color: var(--warn); }
+
+@media (min-width: 760px) {
+  .gallery__head { grid-template-columns: 1fr auto; align-items: end; padding-top: 36px; }
+  .ggrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 16px; padding-top: 22px; }
+  /* its badge fills the two rows it spans, so it lines up with its neighbours */
+  .gcard--big { grid-column: span 2; grid-row: span 2; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .gcard--big .gcard__badge { aspect-ratio: auto; height: 100%; }
+  .gpage { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 40px; align-items: start; padding: 0 var(--pad); }
+  .gpage > * { --pad: 0px; }
+  .gpage__badge { padding-top: 32px; }
+  .gbadge { margin: 0; }
+  .gpage__body { padding-top: 44px; }
+  .gpage > .foot { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .ggrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 36px 20px; }
+  .gpage { grid-template-columns: 400px minmax(0, 1fr); column-gap: 64px; }
+  .gpage__badge { position: sticky; top: var(--bar-h); }
+  .gpage__body { max-width: 680px; padding-top: 56px; }
+  .gpage h1 { font-size: clamp(48px, 4.4vw, 68px); }
 }

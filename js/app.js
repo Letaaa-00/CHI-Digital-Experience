@@ -242,7 +242,7 @@
   }
 
   const menuEl = document.getElementById('menu');
-  const NAV = [['home', 'Home'], ['events', 'Events'], ['map', 'Map'], ['about', 'About'], ['dashboard', 'My Dashboard']];
+  const NAV = [['home', 'Home'], ['events', 'Events'], ['map', 'Map'], ['gallery', 'Community Gallery'], ['about', 'About'], ['dashboard', 'My Dashboard']];
   function openMenu() {
     const cur = current();
     const who = S.user ? `Signed in as <b>${esc(S.user.name)}</b>` : 'Browsing in <b>guest mode</b>';
@@ -310,6 +310,22 @@
     };
     return u.creative;
   }
+  // The profile links a person may add for their Community Gallery page: LinkedIn, and Instagram if they like.
+  // What they type (a full address, or just the name or @handle) is turned into a link to that site and
+  // nowhere else; anything that does not look like one gives '' and is not shown.
+  function linkOf(site, typed) {
+    const v = String(typed || '').trim();
+    if (site === 'linkedin') {
+      const m = v.match(/^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([\w\-.%]{3,100})\/?$/i) || v.match(/^([\w\-.]{3,100})$/);
+      return m ? `https://www.linkedin.com/in/${m[1]}` : '';
+    }
+    if (site === 'instagram') {
+      const m = v.match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([\w.]{1,30})\/?$/i) || v.match(/^@?([\w.]{1,30})$/);
+      return m ? `https://www.instagram.com/${m[1]}/` : '';
+    }
+    return '';
+  }
+  const linksOf = u => { u.links = Object.assign({ linkedin: '', instagram: '' }, u.links); return u.links; };
   // uploaded images are shrunk and kept in this browser only
   function shrink(file) {
     return new Promise((res, rej) => {
@@ -739,7 +755,8 @@
     },
     // the editor for the creative side, shown in the sheet with a small live preview
     editorHTML() {
-      const u = S.user, cr = creativeOf(u), ints = interestsOf(u);
+      const u = S.user, cr = creativeOf(u), ints = interestsOf(u), links = linksOf(u);
+      const bad = k => (links[k] && !linkOf(k, links[k]) ? ' aria-invalid="true"' : '');
       const suggested = Creative.defaultBio(u, ints), text = cr.bio || suggested;
       const n = Creative.bioWords(text).length, full = cr.images.length >= Creative.MAX_IMAGES;
       return `<div class="cbe">
@@ -751,6 +768,9 @@
         <div class="cbe__field"><span class="lbl"><span>Images · Upload relevant works or personal interests</span><em>${cr.images.length} / ${Creative.MAX_IMAGES}</em></span>
           <div class="cbe__imgs">${cr.images.map((src, i) => `<span class="cbe__thumb" style="background-image:url(${src})"><button data-act="cb-rm" data-i="${i}" aria-label="Remove image ${i + 1}">${G.close}</button></span>`).join('')}
             ${full ? '' : `<button class="cbe__add" data-act="cb-add" aria-label="Add images">${G.plus}</button><input type="file" id="cb-file" accept="image/*" multiple hidden>`}</div></div>
+        <div class="cbe__field"><span class="lbl"><span>Links · Shown on your Community Gallery page</span><em>Optional</em></span>
+          <input class="cbe__in" id="cb-in" data-link="linkedin" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="LinkedIn: linkedin.com/in/your-name" aria-label="LinkedIn profile" value="${esc(links.linkedin)}"${bad('linkedin')}>
+          <input class="cbe__in" id="cb-ig" data-link="instagram" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Instagram: @yourhandle" aria-label="Instagram" value="${esc(links.instagram)}"${bad('instagram')}></div>
         <div class="cbe__row"><button class="btn btn--ghost" data-act="cb-shuffle">Shuffle</button><button class="btn btn--primary" data-act="close-sheet">Done</button></div>
       </div>`;
     },
@@ -1486,6 +1506,15 @@
       if (r) r.hidden = !cr.bio;
       const face = $('#cb'); if (face) face.setAttribute('aria-label', Creative.bioText(S.user, ints));
       Dashboard.drawCreative();
+      document.dispatchEvent(new CustomEvent('chi:profile')); // the gallery page of the person editing keeps up
+    }
+    if (t.dataset && t.dataset.link && S.user) {
+      // a profile link, kept as typed; it only shows once it reads as a link to that site
+      const site = t.dataset.link;
+      linksOf(S.user)[site] = t.value.trim();
+      save();
+      if (t.value.trim() && !linkOf(site, t.value)) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid');
+      document.dispatchEvent(new CustomEvent('chi:profile'));
     }
   });
   document.addEventListener('change', e => {
@@ -1516,6 +1545,7 @@
   });
 
   window.APP = { screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
+    interestsOf, creativeOf, linkOf, footer,
     seen: k => !!S.seen[k], markSeen: k => { S.seen[k] = true; save(); } };
 
   wide.addEventListener('change', () => { if (current() === 'dashboard') Dashboard.paintSchedule(); });
