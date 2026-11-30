@@ -477,6 +477,9 @@ ul, ol { list-style: none; }
    app.js reads to keep the panel above it. */
 .tour { position: absolute; inset: 0; z-index: 90; overflow: hidden; padding-bottom: var(--safe-b); opacity: 0; transition: opacity .3s; touch-action: none; }
 .tour.is-on { opacity: 1; }
+/* the tour steps aside while the editor drawer it opened is up; the drawer's close button pulses like the pencil did */
+.tour.is-on.is-aside { opacity: 0; pointer-events: none; }
+.sheet__x.is-hint { border-color: #fff; animation: hint 1.4s ease-out infinite; }
 .tour__hole { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .8); outline: 2px solid #fff; pointer-events: none; }
 .tour__card { position: absolute; left: 12px; top: 0; width: min(340px, calc(100% - 24px)); padding: 16px 18px 14px; background: #000; border: 1px solid var(--line-2); opacity: 0; visibility: hidden; translate: 0 12px; transition: opacity .2s, translate .4s var(--spring), visibility 0s .2s; }
 .tour__card.is-on { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }

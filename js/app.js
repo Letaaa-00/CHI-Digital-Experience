@@ -217,6 +217,7 @@
     sheetEl.classList.remove('is-on');
     const done = () => { sheetEl.hidden = true; sheetEl.innerHTML = ''; };
     now ? done() : setTimeout(done, 320);
+    if (Tour.aside) { Tour.back(); return; } // the tour had stepped aside for the editor: it takes it from here
     if (sheetReturn && sheetReturn.focus && !now) sheetReturn.focus({ preventScroll: true });
   }
 
@@ -1090,13 +1091,18 @@
      it (after a whole item, for a list); and when the step is about something down there (the pencil at the
      foot of the badge) the page moves up to show it. On wider screens the panel goes beside, below or above
      the part. While the tour runs the page underneath can't be used, scrolled or left; Skip (or Escape) ends
-     it. It shows once on this device, the first time someone with a badge opens their dashboard. */
+     it. It shows once on this device, the first time someone with a badge opens their dashboard.
+     The badge itself still answers a tap: on the first step, tapping it turns it over and moves on to the
+     second; on the second, tapping the pencil opens the editor for real while the tour steps aside, points
+     at the drawer's close button, and picks up again at the third step once the drawer is closed. */
   const tourEl = document.getElementById('tour');
+  tourEl && tourEl.addEventListener('click', e => Tour.tap(e));
+  tourEl && tourEl.addEventListener('pointermove', e => Tour.hover(e));
   const TOUR_TOP = 84;   // wider screens: where a part is scrolled to, just under the top bar
   const TOUR_HOLD = 600; // ms a part is shown framed on its own before the panel pops up
   const lerp = (a, b, t) => a + (b - a) * t;
   const Tour = {
-    on: false, i: 0, list: [], raf: 0, wait: 0, cur: null, last: null, still: 0, heldAt: 0, safe: 0, fw: 0, fh: 0, fixes: 0,
+    on: false, aside: false, i: 0, list: [], raf: 0, wait: 0, cur: null, last: null, still: 0, heldAt: 0, safe: 0, fw: 0, fh: 0, fixes: 0,
     phase: 'frame', // 'frame': moving into view · 'held': framed, waiting · 'panel': the panel is up
     where: '', ch: 0,
     // focus: 'bottom' = the step is about the foot of the part · list = the part is a list (the frame may end after a whole item)
@@ -1136,7 +1142,7 @@
     },
     start() {
       if (Tour.on || !tourEl) return;
-      Tour.on = true; Tour.list = Tour.steps(); Tour.cur = null;
+      Tour.on = true; Tour.aside = false; Tour.list = Tour.steps(); Tour.cur = null;
       app.inert = true; app.classList.add('is-touring');
       toastEl.classList.remove('is-on');
       tourEl.innerHTML = '<div class="tour__hole"></div><div class="tour__card" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-d" inert></div>';
@@ -1157,6 +1163,36 @@
       const ed = $('.badge__edit'); ed && ed.classList.toggle('is-hint', !!st.hint);
       const r = Tour.rect(st, f), dy = r ? Tour.aim(r, f) : 0;
       if (Math.abs(dy) > 3) Tour.scroll(dy);
+    },
+    // What a tap on the dimmed page reaches while the tour runs: the badge on step 1, the pencil on step 2
+    target(x, y) {
+      const hit = (el, pad) => { if (!el) return false; const b = el.getBoundingClientRect(); return x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad; };
+      if (Tour.i === 0 && hit($('#badge'), 0)) return 'flip';
+      if (Tour.i === 1 && hit($('.badge__edit'), 10)) return 'edit';
+      return null;
+    },
+    tap(e) {
+      if (!Tour.on || Tour.aside || e.target.closest('.tour__card')) return;
+      const t = Tour.target(e.clientX, e.clientY);
+      if (t === 'flip') Tour.show(1);        // turning the badge over is what step 2 is about
+      else if (t === 'edit') Tour.toEditor();
+    },
+    hover(e) { if (Tour.on && !Tour.aside) tourEl.style.cursor = Tour.target(e.clientX, e.clientY) ? 'pointer' : ''; },
+    // Step 2, pencil tapped: the real editor drawer opens; the tour fades out of the way and its close button pulses.
+    toEditor() {
+      Tour.aside = true;
+      const card = $('.tour__card', tourEl); card.classList.remove('is-on'); card.inert = true;
+      const ed = $('.badge__edit'); ed && ed.classList.remove('is-hint');
+      tourEl.classList.add('is-aside'); tourEl.style.cursor = '';
+      Dashboard.openEditor();
+      const x = $('.sheet__x', sheetEl); x && x.classList.add('is-hint');
+    },
+    // the drawer was closed (×, the scrim, a pull or Escape): back to the tour, at step 3
+    back() {
+      Tour.aside = false;
+      tourEl.classList.remove('is-aside');
+      Tour.cur = null; // the frame grows in afresh from the whole screen
+      Tour.show(2);
     },
     // the part's box inside the frame, with a little air around it
     rect(st, f) {
@@ -1220,6 +1256,7 @@
     // come to rest it is held framed on its own for a moment, and then the panel is set down
     tick() {
       if (!Tour.on) return;
+      if (Tour.aside) { Tour.raf = requestAnimationFrame(Tour.tick); return; }
       const st = Tour.list[Tour.i], f = tourEl.getBoundingClientRect(), hole = $('.tour__hole', tourEl), r = Tour.rect(st, f);
       if (r && hole) {
         // the screen changed size (a phone turned, a window resized): take this step again from the start
@@ -1247,7 +1284,8 @@
     },
     end() {
       if (!Tour.on) return;
-      Tour.on = false; cancelAnimationFrame(Tour.raf);
+      Tour.on = false; Tour.aside = false; cancelAnimationFrame(Tour.raf);
+      tourEl.classList.remove('is-aside'); tourEl.style.cursor = '';
       S.seen.dash = true; save();
       app.inert = false; app.classList.remove('is-touring');
       const ed = $('.badge__edit'); ed && ed.classList.remove('is-hint');
@@ -1486,7 +1524,7 @@
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { if (Tour.on) Tour.end(); else if (!sheetEl.hidden) closeSheet(); else if (!menuEl.hidden) closeMenu(); return; }
+    if (e.key === 'Escape') { if (Tour.aside) closeSheet(); else if (Tour.on) Tour.end(); else if (!sheetEl.hidden) closeSheet(); else if (!menuEl.hidden) closeMenu(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('input', e => {
