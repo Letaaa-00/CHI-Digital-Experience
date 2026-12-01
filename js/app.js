@@ -268,9 +268,11 @@
     </div>`;
   }
   // swap what the open sheet shows, sliding in from the side it comes from
+  // Going on to a second screen keeps the drawer exactly as tall as the first; coming back lets it fit again.
   function sheetScreen(html, dir) {
-    const body = $('.sheet__body', sheetEl);
+    const body = $('.sheet__body', sheetEl), panel = $('.sheet__panel', sheetEl);
     if (!body) return;
+    if (dir > 0) panel.style.height = panel.offsetHeight + 'px'; else panel.style.height = '';
     body.innerHTML = html;
     body.scrollTop = 0;
     body.classList.remove('from-left', 'from-right'); void body.offsetWidth;
