@@ -191,7 +191,7 @@
     ['e39', 4, '13:15', '15:00', 'keynote', 'society', 'ballroom', 'Keynote & Closing Plenary', 'A closing keynote, awards and the hand-over to CHI 2028.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
   ];
   const APPLY = new Set(PROGRAMS.filter(p => p.apply).map(p => p.type));
-  // Access support at each session (sample, set by kind of session and room; A11Y_EVENT adds to it for one event).
+  // Access support at each session (sample, set by kind of session and room; A11Y_EVENT puts one event's own first).
   // Talks are captioned live with a transcript after; the large halls have hearing loops and reserved seats;
   // plenaries add sign-language interpretation; hands-on sessions share materials ahead.
   const A11Y = {
@@ -200,14 +200,15 @@
     quiet: 'Quiet room nearby', tactile: 'Tactile and audio versions of some work',
   };
   const A11Y_TYPE = {
-    keynote: ['captions', 'transcript', 'asl', 'loop', 'seats'], papers: ['captions', 'transcript'], panel: ['captions', 'transcript', 'asl'],
+    keynote: ['captions', 'asl'], papers: ['captions', 'transcript'], panel: ['captions', 'asl'],
     workshop: ['materials', 'captions'], mentoring: ['materials'], posters: ['tactile'], demos: ['tactile'],
   };
   const A11Y_BIG = new Set(['ballroom', 'hallA', 'hallB', 'hallC']); // rooms with a hearing loop and reserved seats
   const A11Y_EVENT = { e03: ['audio'], e33: ['quiet', 'captions'], e16: ['audio'], e24: ['audio'] };
+  // at most two per event, the most telling first: what is special to this event, then its kind, then its room
   const a11yOf = (id, type, room) => {
-    const k = [...(A11Y_TYPE[type] || []), ...(A11Y_BIG.has(room) ? ['loop', 'seats'] : []), ...(A11Y_EVENT[id] || [])];
-    return [...new Set(k)].map(x => A11Y[x]);
+    const k = [...(A11Y_EVENT[id] || []), ...(A11Y_TYPE[type] || []), ...(A11Y_BIG.has(room) ? ['loop', 'seats'] : [])];
+    return [...new Set(k)].slice(0, 2).map(x => A11Y[x]);
   };
   const EVENTS = E.map(([id, day, start, end, type, cat, room, title, blurb, people]) =>
     ({ id, day, start, end, type, cat, room, title, blurb, people, apply: APPLY.has(type), a11y: a11yOf(id, type, room) }));
