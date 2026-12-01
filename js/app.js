@@ -243,8 +243,7 @@
         <div><dt>When</dt><dd>${dayLabel(e.day)}<br>${e.start} – ${e.end}</dd></div>
         <div><dt>Where</dt><dd>${ROOM[e.room].name}<br>${floorOf(e.room).name}</dd></div>
         <div><dt>Who</dt><dd>${esc(e.people)}</dd></div>
-        <div><dt>Access</dt><dd>${e.apply ? 'Attendees and visitors · separate application required' : 'Open to attendees and visitors'}</dd></div>
-        ${e.a11y && e.a11y.length ? `<div class="kv__wide"><dt>Accessibility</dt><dd><ul class="evd__a11y">${e.a11y.map(x => `<li>${G.check}${esc(x)}</li>`).join('')}</ul></dd></div>` : ''}
+        ${e.a11y && e.a11y.length ? `<div><dt>Accessibility</dt><dd><ul class="evd__a11y">${e.a11y.map(x => `<li>${G.check}${esc(x)}</li>`).join('')}</ul></dd></div>` : ''}
       </dl>
       <div class="evd__actions">
         ${presBtn}

@@ -272,10 +272,10 @@ ul, ol { list-style: none; }
 .evp__row:hover .evp__go { background: #fff; color: #000; }
 .evd__blurb { font-size: var(--fs-md); color: var(--text-2); margin-top: 12px; }
 .evd .kv { padding: 16px 0 0; margin-top: 18px; border-top: 1px solid var(--line); }
-/* what helps people take part: captions, transcripts, interpretation, hearing loops */
-.evd__a11y { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.evd__a11y li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-sm); line-height: 1.2; color: #fff; }
-.evd__a11y .g { width: 14px; height: 14px; color: var(--c); flex: none; }
+/* what helps people take part (captions, transcripts, interpretation, hearing loops): ticked lines, set like the other details */
+.evd__a11y { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.evd__a11y li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; }
+.evd__a11y .g { width: 14px; height: 14px; color: var(--c); align-self: start; margin-top: calc((1.35em - 14px) / 2); } /* on the first line */
 .evd__actions { display: grid; gap: 10px; margin-top: 28px; }
 
 /* ---------- menu ---------- */

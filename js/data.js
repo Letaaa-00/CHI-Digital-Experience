@@ -197,7 +197,7 @@
   const A11Y = {
     captions: 'Live captions', transcript: 'Transcript afterwards', asl: 'ASL interpretation', loop: 'Hearing loop',
     seats: 'Reserved accessible seating', materials: 'Materials shared in advance', audio: 'Audio description of slides',
-    quiet: 'Quiet room nearby', tactile: 'Tactile and audio versions of some work',
+    quiet: 'Quiet room nearby', tactile: 'Tactile & audio versions',
   };
   const A11Y_TYPE = {
     keynote: ['captions', 'asl'], papers: ['captions', 'transcript'], panel: ['captions', 'asl'],
