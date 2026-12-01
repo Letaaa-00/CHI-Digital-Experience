@@ -63,6 +63,7 @@
   // with the Allegheny River along the top (north), Penn Ave along the bottom and 10th St on the left (west).
   // `plate` is each level's outline; `spaces` are areas drawn on the map but never booked for events
   // (kind: concourse by default, 'core' stairs and escalators, 'room' other meeting rooms, 'outdoor', 'hall').
+  // `access` marks the accessible route on each level: the end of its corridor or concourse, by the lifts.
   // `cap` is an approximate capacity (theatre-style seats, or people standing where capKind says so),
   // estimated from the venue's published figures: 20,574 seated across Halls A–C, about 3,800 in the full ballroom.
   // Any room or space may give `pts` (its outline, when it isn't a rectangle; x,y,w,h then just bound it)
@@ -86,7 +87,8 @@
       spaces: [
         { code: 'HALLS D–E', x: 26, y: 16, w: 68, h: 32, kind: 'hall', tall: 1.8 },
         { code: 'RIVERFRONT PLAZA', x: 26, y: 2, w: 92, h: 12, kind: 'outdoor' },
-      ] },
+      ],
+      access: { x: 92.5, y: 15, where: 'East end of the passage by Halls D–E', note: 'Step-free entrance from the plaza and lifts to every level' } },
     { id: 'L2', name: 'Level 2', label: 'Exhibit level', plate: { x: 0, y: 0, w: 120, h: 50 },
       rooms: [
         { id: 'hallA', cap: 6800, code: 'HALL A', name: 'Hall A · Posters', x: 2, y: 15, w: 37, h: 33, tall: 2.6 },
@@ -97,7 +99,8 @@
         { code: 'CONCOURSE', x: 2, y: 2, w: 116, h: 11, pts: [[2, 13], [2, 5], [20, 2], [100, 2], [118, 5], [118, 13]] },
         { code: 'ESC', x: 26, y: 3.5, w: 5, h: 5, kind: 'core' },
         { code: 'ESC', x: 89, y: 3.5, w: 5, h: 5, kind: 'core' },
-      ] },
+      ],
+      access: { x: 113.5, y: 9.5, where: 'East end of the concourse', note: 'Lifts to every level, and step-free routes into Halls A–C' } },
     { id: 'L3', name: 'Level 3', label: 'Ballroom level', plate: { x: 0, y: 0, w: 120, h: 50 },
       rooms: [
         { id: 'ballroom', cap: 3800, code: 'BALLROOM', name: 'Spirit of Pittsburgh Ballroom', x: 2, y: 11, w: 38, h: 23, tall: 1.9,
@@ -116,7 +119,8 @@
         { code: '319–330', x: 67, y: 27, w: 25, h: 7, kind: 'room' },
         { code: '331–338', x: 93, y: 27, w: 25, h: 7, kind: 'room' },
         { code: 'SOUTH TERRACE · GREEN ROOF', x: 2, y: 37, w: 116, h: 11, kind: 'outdoor' },
-      ] },
+      ],
+      access: { x: 116, y: 24.5, where: 'East end of the corridor', note: 'Lifts to every level, and a step-free route along the corridor to rooms 301–338' } },
     { id: 'L4', name: 'Level 4', label: 'Upper meeting level', plate: { x: 28, y: 0, w: 92, h: 40 },
       rooms: [
         // open to the sky: only a low parapet
@@ -131,7 +135,8 @@
         { code: 'CORRIDOR', x: 30, y: 14.5, w: 88, h: 3 },
         { code: '406', x: 90, y: 19, w: 13.5, h: 19, kind: 'room', tall: 1.4 },  // 250-seat lecture halls
         { code: '407', x: 104.5, y: 19, w: 13.5, h: 19, kind: 'room', tall: 1.4 },
-      ] },
+      ],
+      access: { x: 116, y: 16, where: 'East end of the corridor', note: 'Lifts to every level, and a step-free route along the corridor to rooms 401–407' } },
   ];
   const ROOM = {};
   FLOORS.forEach((f, i) => f.rooms.forEach(r => { r.floor = f.id; r.floorIndex = i; ROOM[r.id] = r; }));
@@ -139,7 +144,7 @@
   // [id, day, start, end, type, cat, room, title, blurb, people]
   // Every event is open to attendees and visitors; types marked apply: true in PROGRAMS need a separate application.
   const E = [
-    ['e01', 0, '08:30', '10:00', 'keynote', 'design', 'ballroom', 'Opening Plenary & Keynote: Bridges We Haven’t Built Yet', 'The chairs open CHI 2027, followed by a keynote on what it takes to connect research, practice and the public.', 'General Chairs · Keynote speaker TBA'],
+    ['e01', 0, '08:30', '10:00', 'keynote', 'design', 'ballroom', 'Opening Plenary & Keynote: Bridges We Haven’t Built Yet', 'The chairs open CHI 2027, followed by a keynote on what it takes to connect research, practice and the public.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
     ['e02', 0, '11:15', '12:45', 'papers', 'ai', 'r301', 'Conversational Agents & Trust', 'Six papers on how people calibrate trust in assistants that talk back.', 'Chair: N. Okafor'],
     ['e03', 0, '11:15', '12:45', 'papers', 'access', 'r302', 'Accessible Navigation', 'Wayfinding, transit and maps designed with blind and low-vision travellers.', 'Chair: L. Haddad'],
     ['e04', 0, '11:15', '12:45', 'papers', 'health', 'r303', 'Wellbeing at Work', 'Breaks, boundaries and burnout: technology in the working day.', 'Chair: S. Lindqvist'],
@@ -163,11 +168,11 @@
     ['e19', 2, '09:00', '10:30', 'papers', 'access', 'r302', 'Aging & Assistive Technology', 'Designing with older adults for independence, not surveillance.', 'Chair: F. Morales'],
     ['e20', 2, '11:15', '12:45', 'papers', 'spatial', 'r305', 'Spatial Interfaces & XR', 'Input, locomotion and comfort in headsets and rooms.', 'Chair: V. Petrov'],
     ['e21', 2, '11:15', '12:45', 'papers', 'health', 'r303', 'Digital Mental Health', 'Peer support, self-tracking and the limits of an app.', 'Chair: G. Adeyemi'],
-    ['e22', 2, '12:45', '14:15', 'social', 'design', 'hallC', 'Job Fair', 'Labs, studios and companies hiring across HCI. Bring a portfolio link.', '40+ organisations'],
+    ['e22', 2, '12:45', '14:15', 'social', 'design', 'hallC', 'Job Fair', 'Labs, studios and companies hiring across HCI. Bring a portfolio link.', '40+ organisations · Hosts: L. Ferraro, T. Nakashima'],
     ['e23', 2, '14:15', '15:45', 'mentoring', 'edu', 'r306', 'Student Mentoring: Small-Group Sessions', 'Students meet experienced researchers in small groups to talk research, careers and making the most of CHI.', 'Student Mentoring Program'],
     ['e24', 2, '14:15', '15:45', 'panel', 'society', 'ballroom', 'Sustainable HCI: Beyond the Carbon Footprint', 'What responsible computing asks of researchers, conferences and products.', 'Moderator: O. Lindgren'],
     ['e25', 2, '16:30', '18:00', 'posters', 'ai', 'hallA', 'Posters: Session B', 'Late-breaking work across AI, visualization and social computing.', '120 posters'],
-    ['e26', 2, '18:30', '20:00', 'meetup', 'physical', 'r403', 'Craft, Textiles & Making', 'Bring something you made. Swap techniques, materials and failures.', 'Community-run'],
+    ['e26', 2, '18:30', '20:00', 'meetup', 'physical', 'r403', 'Craft, Textiles & Making', 'Bring something you made. Swap techniques, materials and failures.', 'Community-run · Hosts: R. Abara, I. Lund'],
 
     ['e27', 3, '09:00', '10:30', 'papers', 'design', 'r301', 'Design Methods & Speculation', 'Futures, fictions and the methods that make them useful.', 'Chair: W. Achebe'],
     ['e28', 3, '09:00', '10:30', 'papers', 'dataviz', 'r304', 'Data Physicalization', 'Data you can hold, wear and walk through.', 'Chair: Y. Tanaka'],
@@ -176,18 +181,36 @@
     ['e31', 3, '14:15', '15:45', 'workshop', 'playful', 'r401', 'Playful Research Methods', 'Card decks, improv and toys as serious instruments.', 'Organisers: Q. Lemaire, U. Baptiste'],
     ['e32', 3, '14:15', '15:45', 'papers', 'privacy', 'r303', 'Security Behaviors in the Wild', 'Passwords, scams and the workarounds people actually use.', 'Chair: X. Volkov'],
     ['e40', 3, '14:15', '15:45', 'papers', 'dataviz', 'r304', 'Visualization Literacy', 'How people learn to read, question and make charts.', 'Chair: A. Lindholm'],
-    ['e33', 3, '16:30', '18:00', 'meetup', 'access', 'r404', 'Accessibility Community Mixer', 'Open to everyone working on or curious about access. Quiet room next door.', 'Community-run'],
-    ['e34', 3, '19:00', '22:00', 'social', 'playful', 'terrace', 'Conference Night on the Riverfront', 'Music, food and a view of the bridges at dusk.', 'All badges welcome'],
+    ['e33', 3, '16:30', '18:00', 'meetup', 'access', 'r404', 'Accessibility Community Mixer', 'Open to everyone working on or curious about access. Quiet room next door.', 'Community-run · Host: L. Haddad'],
+    ['e34', 3, '19:00', '22:00', 'social', 'playful', 'terrace', 'Conference Night on the Riverfront', 'Music, food and a view of the bridges at dusk.', 'All badges welcome · Hosts: G. Ruiz, E. Kaya'],
 
     ['e35', 4, '09:00', '10:30', 'papers', 'edu', 'r301', 'Classrooms of the Future', 'Teachers, tablets and the things that survive a real school day.', 'Chair: J. Mwangi'],
     ['e36', 4, '09:00', '10:30', 'papers', 'playful', 'r305', 'Embodied Play', 'Moving bodies, shared spaces and games without screens.', 'Chair: R. Halloran'],
     ['e37', 4, '11:15', '12:45', 'papers', 'health', 'r303', 'Health Tracking & Self-Care', 'Living with data about your own body.', 'Chair: M. Eze'],
     ['e38', 4, '11:15', '12:45', 'papers', 'spatial', 'r302', 'AR for Collaboration', 'Shared views, remote hands and co-located teams.', 'Chair: S. Kowalczyk'],
-    ['e39', 4, '13:15', '15:00', 'keynote', 'society', 'ballroom', 'Keynote & Closing Plenary', 'A closing keynote, awards and the hand-over to CHI 2028.', 'Keynote speaker TBA'],
+    ['e39', 4, '13:15', '15:00', 'keynote', 'society', 'ballroom', 'Keynote & Closing Plenary', 'A closing keynote, awards and the hand-over to CHI 2028.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
   ];
   const APPLY = new Set(PROGRAMS.filter(p => p.apply).map(p => p.type));
+  // Access support at each session (sample, set by kind of session and room; A11Y_EVENT adds to it for one event).
+  // Talks are captioned live with a transcript after; the large halls have hearing loops and reserved seats;
+  // plenaries add sign-language interpretation; hands-on sessions share materials ahead.
+  const A11Y = {
+    captions: 'Live captions', transcript: 'Transcript afterwards', asl: 'ASL interpretation', loop: 'Hearing loop',
+    seats: 'Reserved accessible seating', materials: 'Materials shared in advance', audio: 'Audio description of slides',
+    quiet: 'Quiet room nearby', tactile: 'Tactile and audio versions of some work',
+  };
+  const A11Y_TYPE = {
+    keynote: ['captions', 'transcript', 'asl', 'loop', 'seats'], papers: ['captions', 'transcript'], panel: ['captions', 'transcript', 'asl'],
+    workshop: ['materials', 'captions'], mentoring: ['materials'], posters: ['tactile'], demos: ['tactile'],
+  };
+  const A11Y_BIG = new Set(['ballroom', 'hallA', 'hallB', 'hallC']); // rooms with a hearing loop and reserved seats
+  const A11Y_EVENT = { e03: ['audio'], e33: ['quiet', 'captions'], e16: ['audio'], e24: ['audio'] };
+  const a11yOf = (id, type, room) => {
+    const k = [...(A11Y_TYPE[type] || []), ...(A11Y_BIG.has(room) ? ['loop', 'seats'] : []), ...(A11Y_EVENT[id] || [])];
+    return [...new Set(k)].map(x => A11Y[x]);
+  };
   const EVENTS = E.map(([id, day, start, end, type, cat, room, title, blurb, people]) =>
-    ({ id, day, start, end, type, cat, room, title, blurb, people, apply: APPLY.has(type) }));
+    ({ id, day, start, end, type, cat, room, title, blurb, people, apply: APPLY.has(type), a11y: a11yOf(id, type, room) }));
   const EVENT = Object.fromEntries(EVENTS.map(e => [e.id, e]));
 
   // Invited presenters — an email match fills "My Presentations" and the schedule.
@@ -246,6 +269,10 @@
   ];
   const FIRST = ['Ines', 'Tomás', 'Aiko', 'Farah', 'Jonas', 'Priya', 'Kwame', 'Lena', 'Mateo', 'Noor', 'Oskar', 'Wei', 'Zara', 'Emeka', 'Hana', 'Rafael', 'Sofia', 'Yusuf', 'Mira', 'Dao'];
   const LAST = ['A.', 'B.', 'C.', 'D.', 'F.', 'G.', 'H.', 'K.', 'L.', 'M.', 'N.', 'O.', 'P.', 'R.', 'S.', 'T.', 'V.', 'W.'];
+  // Universities and organizations: suggestions in the onboarding step, and where the sample people are from
+  const ORGS = ['Carnegie Mellon University', 'University of Pittsburgh', 'UC Berkeley', 'MIT', 'Stanford University', 'University of Washington',
+    'Georgia Tech', 'University of Toronto', 'University College London', 'TU Delft', 'KAIST', 'Tsinghua University', 'The University of Tokyo',
+    'ETH Zürich', 'Aalto University', 'University of Cape Town', 'Microsoft Research', 'Google', 'Adobe Research', 'Independent'];
   const LOOKING = ['Looking for collaborators', 'Happy to chat over coffee', 'First CHI — say hi', 'Hiring this year', 'Presenting on Wednesday', 'Here for the demos'];
 
   /* Community Gallery — sample content, like the sessions above.
@@ -259,8 +286,10 @@
      group's badge. `url` is the invitation link to its Slack or Discord: put the real link here once the
      group exists. While it is empty the app says the link is not set up yet. */
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // the institution is picked from ORGS by name, so it stays the same on every visit
+  const orgOf = name => ORGS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % (ORGS.length - 1)];
   const person = (name, role, a, b, bio, at, links) =>
-    ({ id: slug(name), name, role, ints: [a, b], bio, at: at.map(([event, part, title]) => ({ event, part, title: title || '' })), links: links.split(' ') });
+    ({ id: slug(name), name, role, org: orgOf(name), ints: [a, b], bio, at: at.map(([event, part, title]) => ({ event, part, title: title || '' })), links: links.split(' ') });
   const GALLERY = {
     people: [
       person('Alex Rivera', 'researcher', 'physical', 'playful', 'Hi! I am Alex Rivera knitting sleeves that carry a squeeze across an ocean. Try one at CHI 27',
@@ -333,7 +362,7 @@
 
   window.CHI = {
     BRAND, CATS, CAT, PILLARS, DAYS, TYPES, PROGRAMS, FLOORS, ROOM, EVENTS, EVENT, PRESENTERS, ROLES, TOPICS,
-    CLUSTERS, FIRST, LAST, LOOKING, GALLERY,
+    CLUSTERS, FIRST, LAST, LOOKING, ORGS, GALLERY,
     INFO: {
       dates: 'May 10–14, 2027', city: 'Pittsburgh, PA', venue: 'David L. Lawrence Convention Center',
       address: '1000 Fort Duquesne Blvd, Pittsburgh, PA 15222', start: '2027-05-10T08:30:00-04:00',

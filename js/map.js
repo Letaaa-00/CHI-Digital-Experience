@@ -12,7 +12,7 @@
    Everything is drawn into one SVG from a small orthographic camera, so the 3D view, the 2D plan and every
    step between them are the same scene seen from different angles. */
 (function () {
-  const { CATS, CAT, FLOORS, ROOM, EVENTS, DAYS, TYPES, FIRST, LAST, LOOKING } = window.CHI;
+  const { CATS, CAT, FLOORS, ROOM, EVENTS, DAYS, TYPES, FIRST, LAST, LOOKING, ROLES, ORGS } = window.CHI;
   const A = window.APP;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -112,6 +112,10 @@
     PEOPLE.forEach(p => {
       p.name = FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)];
       p.note = LOOKING[Math.floor(r() * LOOKING.length)];
+      // enough for a Community Gallery page of their own: a role, where they are from and a second interest
+      p.role = ROLES[Math.floor(r() * (ROLES.length - 1))].id;
+      p.org = ORGS[Math.floor(r() * ORGS.length)];
+      p.sec = pick(p.cat);
     });
     // keep the group mark where its people actually are
     GROUPS.forEach((g, gi) => {
@@ -252,7 +256,7 @@
       if (!P) return;
       const c = camera(P, r.areas), out = [];
       const tilt = Math.min(1, P.pitch / VIEW3D.pitch); // 0 in the plan, 1 in full 3D
-      const flat = tilt < 0.5;
+      const flat = tilt < 0.5, accTop = [];
       FLOORS.forEach((f, i) => {
         const o = P.vis[i];
         if (o < 0.01) return;
@@ -318,6 +322,14 @@
         if (st.room && ROOM[st.room].floorIndex === i) out.push(poly(at(ROOM[st.room], z + 0.01), 'class="fp-sel"'));
         if (st.pick && ROOM[st.pick].floorIndex === i) out.push(poly(at(ROOM[st.pick], z + 0.02), 'class="fp-pick"'));
 
+        // the accessible route: a sign at the end of the corridor, standing upright whatever the angle.
+        // On the level in focus it can be tapped for what is there.
+        if (f.access && P.labels > 0.01) {
+          const q = c.proj(f.access.x, f.access.y, z + 0.05), sz = 22 * (1 - 0.25 * tilt);
+          const tapA = i === st.floor && !r.intro ? ` class="fp-access" data-act="map-access" data-f="${i}" role="button" aria-label="Accessible route"` : ' class="fp-access"';
+          (i === st.floor ? accTop : out).push(`<g${tapA} opacity="${P.labels.toFixed(3)}" transform="translate(${(q[0] - sz / 2).toFixed(1)} ${(q[1] - sz / 2).toFixed(1)}) scale(${(sz / 24).toFixed(3)})">${ACCESS}</g>`);
+        }
+
         // labels: room names only (the colour carries the domain)
         if (P.labels > 0.01) {
           out.push(`<g opacity="${P.labels.toFixed(3)}">`);
@@ -367,6 +379,8 @@
         const f = FLOORS[st.floor], z = c.base(st.floor), at = a => outline(a).map(([x, y]) => c.proj(x, y, z));
         out.push(`<g class="fp-hit">${poly(at(f.plate), '')}${f.rooms.map(rm => poly(at(rm), `data-act="map-room" data-room="${rm.id}"`)).join('')}</g>`);
       }
+      // the accessible-route sign on the level in focus sits on top of everything, so it can always be tapped
+      out.push(...accTop);
       svg.innerHTML = out.join('');
 
       // people on your level: groups when zoomed out, opening into dots as you zoom in
@@ -517,7 +531,7 @@
   }
   function hideCard() {
     const c = $('#mcard'); if (!c || c.hidden) return;
-    c.hidden = true; c.classList.remove('is-room'); if (R) R.card = false;
+    c.hidden = true; c.classList.remove('is-room', 'is-stack', 'is-access'); if (R) R.card = false;
     $$('#fppl .pd.is-sel').forEach(d => d.classList.remove('is-sel'));
     if (st.pick) { st.pick = null; if (R) R.redraw(); }
   }
@@ -534,6 +548,67 @@
   }
 
   const closeBtn = `<button class="mcard__x" data-act="map-close" aria-label="Close">${A.G.close}</button>`;
+  // the international symbol of access on a white sign (24 × 24); the tap area reaches a little beyond it
+  const ACCESS = '<rect x="-6" y="-6" width="36" height="36" fill="transparent"/><rect width="24" height="24" rx="3" fill="#fff"/>'
+    + '<g fill="#0a0a0a"><circle cx="12.2" cy="4.6" r="1.9"/><path d="M10.6 7.4h2.4v3.6h3.6v2h-3.6v1.6h4.2l2.2 4.4-1.8.9-1.6-3.3h-5.4z"/></g>'
+    + '<path d="M9.4 11.2a4.6 4.6 0 1 0 5.9 6.6" fill="none" stroke="#0a0a0a" stroke-width="1.9" stroke-linecap="round"/>';
+
+  /* ---------- the person card ----------
+     Dots can sit on top of each other, too close to tap one apart. A tap takes everyone within a fingertip
+     of it into one card that pages left and right (arrows, or a swipe), starting with the dot tapped.
+     The card shows who someone is; tapping it opens their Community Gallery page. */
+  const NEAR = 24; // px between dot centres that a fingertip can't tell apart
+  const pstack = { list: [], k: 0 };
+  function stackAt(i) {
+    const ds = $$('#fppl .pd'), mid = el => { const b = el.firstElementChild.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const [x, y] = mid(ds[i]);
+    return ds.map((d, k) => { const [a, b] = mid(d); return { k, d: Math.hypot(a - x, b - y) }; })
+      .filter(o => o.k === i || (o.d <= NEAR && !ds[o.k].classList.contains('is-dim')))
+      .sort((a, b) => a.d - b.d || (a.k === i ? -1 : 1)).map(o => o.k);
+  }
+  function showPerson(k) {
+    const n = pstack.list.length;
+    pstack.k = (k + n) % n;
+    const i = pstack.list[pstack.k], p = PEOPLE[i], c = CAT[p.cat], card = $('#mcard');
+    const role = (ROLES.find(x => x.id === p.role) || {}).tag || 'Attendee';
+    $$('#fppl .pd.is-sel').forEach(d => d.classList.remove('is-sel'));
+    $$('#fppl .pd')[i].classList.add('is-sel');
+    card.style.setProperty('--c', c.color);
+    card.classList.toggle('is-stack', n > 1); card.classList.remove('is-access');
+    card.innerHTML = `<span class="pcard__ico">${A.icon(p.cat)}</span>
+      <div class="pcard__t"><b>${A.esc(p.name)}</b><span class="pcard__org">${role} · ${A.esc(p.org)}</span><span class="lbl">${c.name}</span><span class="pcard__note">${A.esc(p.note)}</span></div>
+      <button class="btn btn--primary btn--sm" data-go="gallery/person/m${i}" aria-label="View ${A.esc(p.name)}’s profile">Profile</button>${closeBtn}
+      ${n > 1 ? `<div class="pcard__nav" role="group" aria-label="${n} people here">
+        <span class="pcard__dots" aria-hidden="true">${pstack.list.map((_, j) => `<i${j === pstack.k ? ' class="is-on"' : ''}></i>`).join('')}</span>
+        <span class="sr-only" aria-live="polite">Person ${pstack.k + 1} of ${n}</span>
+        <button class="pcard__pg" data-act="map-pp" data-d="-1" aria-label="Previous person">${A.G.back}</button>
+        <button class="pcard__pg" data-act="map-pp" data-d="1" aria-label="Next person">${A.G.back}</button>
+      </div>` : ''}`;
+    if (st.pick) { st.pick = null; R && R.redraw(); }
+    card.classList.remove('is-room');
+    card.hidden = false; if (R) R.card = 'person';
+    swipeable(card);
+  }
+  // a sideways swipe on the card pages through the people stacked there
+  function swipeable(card) {
+    if (card._swipe) return;
+    card._swipe = true;
+    let x0 = null, y0 = 0;
+    card.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+    card.addEventListener('pointerup', e => {
+      if (x0 == null || card.classList.contains('is-room') || pstack.list.length < 2) { x0 = null; return; }
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { card._swiped = true; showPerson(pstack.k + (dx < 0 ? 1 : -1)); setTimeout(() => { card._swiped = false; }, 0); }
+    });
+    // a swipe ends with a click on whatever it started on: that click must not open a profile
+    card.addEventListener('click', e => { if (card._swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+
+  A.mapPerson = id => {
+    const i = +String(id).replace(/^m/, ''), p = PEOPLE[i];
+    if (!/^m\d+$/.test(id) || !p) return null;
+    return { id: 'm' + i, name: p.name, role: p.role, org: p.org, note: p.note, ints: [p.cat, p.sec], bio: '', at: [], links: ['linkedin'], from: 'map' };
+  };
 
   /* ---------- actions ---------- */
   Object.assign(A.actions, {
@@ -561,14 +636,19 @@
       R.tweenTo({ ...base, z, px: -(q[0] - c.vcx) * z, py: -(q[1] - c.vcy) * z }, 700);
     },
     'map-person'(el) {
-      const p = PEOPLE[+el.dataset.i], c = CAT[p.cat], card = $('#mcard');
+      pstack.list = stackAt(+el.dataset.i); pstack.k = 0;
+      showPerson(0);
+      const card = $('#mcard'); card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
+    },
+    'map-pp'(el) { showPerson(pstack.k + +el.dataset.d); },
+    'map-access'(el) {
+      const f = FLOORS[+el.dataset.f], card = $('#mcard');
       $$('#fppl .pd.is-sel').forEach(d => d.classList.remove('is-sel'));
-      el.parentNode.classList.add('is-sel');
-      card.style.setProperty('--c', c.color);
-      card.innerHTML = `<span class="pcard__ico">${A.icon(p.cat)}</span><div><b>${A.esc(p.name)}</b><span class="lbl">${c.name}</span><p>${A.esc(p.note)}</p></div><button class="btn btn--primary btn--sm" data-act="map-wave" data-i="${el.dataset.i}">Say hi</button>${closeBtn}`;
       if (st.pick) { st.pick = null; R && R.redraw(); }
-      card.classList.remove('is-room');
-      card.hidden = false; if (R) R.card = 'person';
+      card.style.setProperty('--c', '#fff');
+      card.classList.remove('is-room', 'is-stack'); card.classList.add('is-access');
+      card.innerHTML = `<span class="pcard__ico pcard__ico--access"><svg viewBox="0 0 24 24" aria-hidden="true">${ACCESS}</svg></span><div class="pcard__t"><b>Accessible route</b><span class="lbl">${f.name} · ${A.esc(f.access.where)}</span><span class="pcard__note">${A.esc(f.access.note)}</span></div>${closeBtn}`;
+      card.hidden = false; if (R) R.card = 'access';
       card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
     },
     'map-room'(el) {
@@ -587,13 +667,12 @@
         ${occHtml}
         ${on.length ? on.map(e => row(e, 'Now')).join('') : '<p class="rcard__none">Nothing on right now.</p>'}
         ${next ? row(next, 'Next') : on.length ? '' : '<p class="rcard__none dim">Nothing else scheduled here.</p>'}`;
-      card.classList.add('is-room');
+      card.classList.add('is-room'); card.classList.remove('is-access');
       card.hidden = false; R.card = 'room';
       card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
       st.pick = rm.id; R.redraw();
     },
     'map-close'() { hideCard(); },
-    'map-wave'(el) { A.toast(`You waved at ${PEOPLE[+el.dataset.i].name.split(' ')[0]}`); hideCard(); },
     'map-filter'(el) {
       st.filter = el.dataset.cat || null; applyFilter();
       el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });

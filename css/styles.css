@@ -238,10 +238,45 @@ ul, ol { list-style: none; }
 .evd__top { display: flex; align-items: center; gap: 14px; padding-right: 44px; }
 .evd__ico { width: 56px; height: 56px; padding: 12px; background: var(--c); color: #000; flex: none; }
 .evd__top .lbl span { color: var(--c); }
-.evd h2 { font-size: var(--fs-2xl); font-weight: 900; line-height: 1.05; letter-spacing: -.025em; margin: 18px 0 4px; text-wrap: balance; }
+.evd h2 { font-size: var(--fs-2xl); font-weight: 900; line-height: 1.05; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+/* Title and description share the left column; saving to your schedule has the right column to itself, a white
+   button (green once saved) whose top lines up with the top of the title's capitals, however many lines it takes */
+.evd__head { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 16px; align-items: start; margin-top: 18px; }
+.evd__main { min-width: 0; }
+.evd__head > .add { margin-top: calc(var(--fs-2xl) * .1); } /* the capitals start about .1em below the line's top */
+.add.add--hi { width: 48px; height: 48px; background: #fff; border-color: #fff; color: #000; }
+.add.add--hi .g { width: 20px; height: 20px; }
+.add.add--hi.is-on { background: var(--g); border-color: var(--g); }
+.add.add--hi:hover:not(.is-on) { background: #e6e6e6; }
+.evd__head .add--locked { width: 48px; height: 48px; }
+.evd__n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--c); color: #000; font-size: var(--fs-xs); font-weight: 700; }
+/* the presenters, on the sheet's second screen */
+.sheet__body.from-right > * { animation: slideR .35s var(--ease) both; }
+.sheet__body.from-left > * { animation: slideL .35s var(--ease) both; }
+.evp__back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: -6px 0 8px -4px; padding: 0 8px 0 4px; color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; transition: color .2s; }
+.evp__back:hover { color: #fff; }
+.evp__back .g { width: 20px; height: 20px; }
+.evp__k { color: var(--c); padding-right: 40px; }
+.evp h2 { margin: 8px 0 16px; font-size: var(--fs-2xl); font-weight: 900; letter-spacing: -.025em; line-height: 1.05; }
+.evp__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.evp__list li { border-bottom: 1px solid var(--line); }
+.evp__row { width: 100%; min-height: 72px; display: grid; grid-template-columns: 44px 1fr 32px; gap: 14px; align-items: center; padding: 12px 0; text-align: left; }
+.evp__ico { width: 44px; height: 44px; padding: 10px; background: var(--c); color: #000; }
+.evp__ico .ico { width: 24px; height: 24px; }
+.evp__t { min-width: 0; }
+.evp__t b { display: block; font-size: var(--fs-md); line-height: 1.25; }
+.evp__t b .tag { margin: 0 0 0 6px; vertical-align: 2px; }
+.evp__t > span { display: block; margin-top: 2px; font-size: var(--fs-sm); color: var(--text-2); line-height: 1.3; }
+.evp__go { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: 50%; transition: background .2s, color .2s; }
+.evp__go .g { width: 16px; height: 16px; }
+.evp__row:hover .evp__go { background: #fff; color: #000; }
 .evd__blurb { font-size: var(--fs-md); color: var(--text-2); margin-top: 12px; }
-.evd .kv { padding: 16px 0; margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.evd__actions { display: grid; gap: 10px; margin-top: 20px; }
+.evd .kv { padding: 16px 0 0; margin-top: 18px; border-top: 1px solid var(--line); }
+/* what helps people take part: captions, transcripts, interpretation, hearing loops */
+.evd__a11y { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.evd__a11y li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-sm); line-height: 1.2; color: #fff; }
+.evd__a11y .g { width: 14px; height: 14px; color: var(--c); flex: none; }
+.evd__actions { display: grid; gap: 10px; margin-top: 28px; }
 
 /* ---------- menu ---------- */
 /* six entries, one of them two lines long: on a short screen the type and spacing tighten (further down),
@@ -314,10 +349,10 @@ ul, ol { list-style: none; }
    Setup
    ====================================================================== */
 .setup { min-height: 100%; display: flex; flex-direction: column; }
-.prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 var(--pad); }
+.prog { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 0 var(--pad); } /* one segment per setup step */
 .prog i { height: 5px; background: var(--line); transition: background .4s; }
 .prog i.is-on:nth-child(1) { background: var(--g); } .prog i.is-on:nth-child(2) { background: var(--r); }
-.prog i.is-on:nth-child(3) { background: var(--b); } .prog i.is-on:nth-child(4) { background: #fff; }
+.prog i.is-on:nth-child(3) { background: var(--b); } .prog i.is-on:nth-child(n+4) { background: #fff; }
 .setup__body { flex: 1; padding: 26px var(--pad) 16px; }
 .setup__body .lede { margin-top: 12px; color: var(--text-2); font-size: var(--fs-lg); }
 .setup__foot { position: sticky; bottom: 0; padding: 14px var(--pad) calc(18px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 26%); }
@@ -807,6 +842,34 @@ ul, ol { list-style: none; }
 .map__card.is-room .mcard__x { position: absolute; top: 4px; right: 4px; margin: 0; }
 .map__card.is-room .rcard__h { padding-right: 40px; }
 .pcard__ico { width: 44px; height: 44px; padding: 10px; background: var(--c); color: #000; }
+/* a person: who they are, and a button to their profile; arrows (or a swipe) page through people stacked on one spot */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pcard__t { display: block; min-width: 0; }
+.pcard__t > * { display: block; }
+.pcard__org { font-size: var(--fs-sm); color: #fff; line-height: 1.3; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map__card .pcard__t .lbl { margin-top: 4px; }
+.pcard__note { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.3; margin-top: 2px; }
+.pcard__nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 0 -12px -12px; padding: 0 6px; border-top: 1px solid var(--line); }
+.pcard__pg { width: 44px; height: 44px; display: grid; place-items: center; color: #fff; }
+.pcard__pg .g { width: 18px; height: 18px; }
+.pcard__pg[data-d="1"] .g { transform: scaleX(-1); }
+.pcard__nav { padding-left: 12px; }
+.pcard__nav .pcard__pg[data-d="-1"] { margin-left: auto; }
+.pcard__nav .pcard__pg + .pcard__pg { margin-left: -6px; }
+.pcard__dots { display: flex; gap: 5px; }
+.pcard__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); transition: background .2s; }
+.pcard__dots i.is-on { background: var(--c); }
+/* very narrow phones: a smaller icon leaves the name room */
+@media (max-width: 379px) {
+  .map__card:not(.is-room) { grid-template-columns: 36px 1fr auto 32px; gap: 10px; }
+  .map__card:not(.is-room) > .pcard__ico { width: 36px; height: 36px; padding: 7px; }
+}
+/* the accessible-route card has no button: the close sits in the same last column as on a person's card */
+.map__card.is-access { grid-template-columns: 44px 1fr 32px; }
+.pcard__ico--access { padding: 0; background: none; }
+.pcard__ico--access svg { width: 44px; height: 44px; overflow: visible; }
+/* the accessible route sign on the plan */
+.fp-access { cursor: pointer; }
 .pcard__ico .ico { width: 24px; height: 24px; }
 .map__card b { display: block; font-size: var(--fs-md); line-height: 1.2; }
 .map__card .lbl { color: var(--c); }
@@ -1102,6 +1165,8 @@ ul, ol { list-style: none; }
 .gpage__body { display: grid; justify-items: start; padding: 24px var(--pad) 0; animation: rise .6s var(--ease) .08s both; }
 .gpage__body > .lbl:first-child { color: var(--c); }
 .gpage h1 { margin: 8px 0 14px; font-size: clamp(34px, 10vw, 52px); font-weight: 900; line-height: 1; letter-spacing: -.035em; text-wrap: balance; overflow-wrap: anywhere; }
+.gpage__note { margin: -4px 0 16px; }
+.gpage__org { margin: -6px 0 14px; font-size: var(--fs-md); font-weight: 500; color: var(--text-2); }
 .gpage__bio { max-width: 36ch; font-size: var(--fs-lg); line-height: 1.38; color: #fff; text-wrap: pretty; }
 .gints { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .gints a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: var(--fs-sm); font-weight: 500; line-height: 1.2; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }

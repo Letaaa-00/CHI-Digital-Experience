@@ -16,7 +16,7 @@
   if (!S.seen || typeof S.seen !== 'object') S.seen = {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; /* private mode or storage full — keep in memory */ } };
 
-  const newSetup = () => ({ step: 0, name: '', email: '', role: null, mix: [1 / 3, 1 / 3, 1 / 3], topics: [] });
+  const newSetup = () => ({ step: 0, name: '', email: '', org: '', role: null, mix: [1 / 3, 1 / 3, 1 / 3], topics: [] });
   const UI = { evDay: 0, evCats: [], evType: null, dashDay: 0, flipped: false, setup: newSetup() };
 
   /* ---------- small pieces ---------- */
@@ -221,26 +221,64 @@
     if (sheetReturn && sheetReturn.focus && !now) sheetReturn.focus({ preventScroll: true });
   }
 
-  function eventSheet(id) {
-    const e = EVENT[id], c = CAT[e.cat], mine = presentingAt(id);
+  // The event sheet. Saving it to your schedule is the round button beside the title; below, the presenters
+  // (straight to their profile when there is one, a list on a second screen of the same sheet when there are more)
+  // and the room on the map.
+  const presentersOf = id => (window.APP.presentersOf ? window.APP.presentersOf(id) : []);
+  function eventHTML(id) {
+    const e = EVENT[id], c = CAT[e.cat], mine = presentingAt(id), who = presentersOf(id);
     const onMap = parts()[0] === 'map'; // already on the map: no need to send them there
-    openSheet(`<div class="evd" style="--c:${c.color}">
+    const presBtn = !who.length ? ''
+      : who.length === 1 ? `<button class="btn btn--ghost" data-go="gallery/person/${who[0].id}">Check the presenter</button>`
+      : `<button class="btn btn--ghost" data-act="ev-pres" data-id="${id}">Check the presenters <span class="evd__n">${who.length}</span></button>`;
+    return `<div class="evd" style="--c:${c.color}">
       <div class="evd__top"><div class="evd__ico">${icon(e.cat)}</div><p class="lbl">${TYPES[e.type]}<br><span>${c.name}</span></p></div>
-      <h2>${esc(e.title)}</h2>
-      ${mine ? `<p class="tag tag--solid">You’re presenting · ${mine.slot}</p>` : ''}
-      <p class="evd__blurb">${esc(e.blurb)}</p>
+      <div class="evd__head">
+        <div class="evd__main"><h2>${esc(e.title)}</h2>
+          ${mine ? `<p class="tag tag--solid">You’re presenting · ${mine.slot}</p>` : ''}
+          <p class="evd__blurb">${esc(e.blurb)}</p></div>
+        ${addBtn(id).replace('class="add', 'class="add add--hi')}
+      </div>
       <dl class="kv">
         <div><dt>When</dt><dd>${dayLabel(e.day)}<br>${e.start} – ${e.end}</dd></div>
         <div><dt>Where</dt><dd>${ROOM[e.room].name}<br>${floorOf(e.room).name}</dd></div>
         <div><dt>Who</dt><dd>${esc(e.people)}</dd></div>
         <div><dt>Access</dt><dd>${e.apply ? 'Attendees and visitors · separate application required' : 'Open to attendees and visitors'}</dd></div>
+        ${e.a11y && e.a11y.length ? `<div class="kv__wide"><dt>Accessibility</dt><dd><ul class="evd__a11y">${e.a11y.map(x => `<li>${G.check}${esc(x)}</li>`).join('')}</ul></dd></div>` : ''}
       </dl>
       <div class="evd__actions">
-        ${mine ? '' : `<button class="btn btn--primary ${inSched(id) ? 'is-on' : ''}" data-act="toggle-sheet" data-id="${id}">${inSched(id) ? 'In my schedule — remove' : 'Add to my schedule'}</button>`}
+        ${presBtn}
         ${onMap ? '' : `<button class="btn btn--ghost" data-go="map/room/${e.room}">${G.pin} Find the room</button>`}
       </div>
-    </div>`);
+    </div>`;
   }
+  // the second screen: everyone presenting, chairing or hosting; each opens their Community Gallery page
+  function presentersHTML(id) {
+    const e = EVENT[id], c = CAT[e.cat];
+    return `<div class="evp" style="--c:${c.color}">
+      <button class="evp__back" data-act="ev-pres-back" data-id="${id}">${G.back}<span>Back to the event</span></button>
+      <p class="lbl evp__k">${TYPES[e.type]} · ${esc(e.title)}</p>
+      <h2>Presenters</h2>
+      <ul class="evp__list">${presentersOf(id).map(p => {
+        const part = (p.at.find(a => a.event === id) || {}).part || '';
+        return `<li><button class="evp__row" data-go="gallery/person/${p.id}" style="--c:${CAT[p.ints[0]].color}">
+          <span class="evp__ico">${icon(p.ints[0])}</span>
+          <span class="evp__t"><b>${esc(p.name)}${p.me ? ' <em class="tag tag--solid">You</em>' : ''}</b><span>${esc([part, p.org].filter(Boolean).join(' · '))}</span></span>
+          <span class="evp__go">${G.arrow}</span></button></li>`;
+      }).join('')}</ul>
+    </div>`;
+  }
+  // swap what the open sheet shows, sliding in from the side it comes from
+  function sheetScreen(html, dir) {
+    const body = $('.sheet__body', sheetEl);
+    if (!body) return;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    body.classList.remove('from-left', 'from-right'); void body.offsetWidth;
+    body.classList.add(dir < 0 ? 'from-left' : 'from-right');
+    const first = $('button', body); first && first.focus({ preventScroll: true });
+  }
+  function eventSheet(id) { openSheet(eventHTML(id)); }
 
   const menuEl = document.getElementById('menu');
   const NAV = [['home', 'Home'], ['events', 'Events'], ['map', 'Map'], ['gallery', 'Community Gallery'], ['about', 'About'], ['dashboard', 'My Dashboard']];
@@ -458,6 +496,7 @@
         <h1 class="display">First,<br>your badge.</h1>
         <label class="field"><span class="lbl">Name</span><input id="f-name" data-in="name" autocomplete="name" autocapitalize="words" placeholder="What should we call you?" value="${esc(su.name)}"></label>
         <label class="field"><span class="lbl">Email${visitor ? ' — optional' : ''}</span><input id="f-email" data-in="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${visitor ? 'you@example.org' : 'The email you registered with'}" value="${esc(su.email)}"></label>
+        <label class="field"><span class="lbl">University or organization — optional</span><input id="f-org" data-in="org" autocomplete="organization" autocapitalize="words" placeholder="Where you study or work" value="${esc(su.org)}"></label>
         <div id="match"></div>
         ${visitor ? '' : `<p class="hint">Presenting a paper, poster or demo? Use your registration email and your slots are added for you. <button class="link" data-act="demo-email">Try a sample presenter</button></p>`}`;
       if (step === 'role') return `
@@ -558,7 +597,7 @@
       const email = su.email.trim().toLowerCase();
       const pres = S.mode === 'attendee' && PRESENTERS[email];
       const prev = S.user;
-      S.user = { name: su.name.trim(), email, role: su.role, primary: ranked[0], secondary: ranked[1], mix: su.mix, topics: su.topics, presenter: !!pres, creative: prev ? prev.creative : undefined };
+      S.user = { name: su.name.trim(), email, org: su.org.trim(), role: su.role, primary: ranked[0], secondary: ranked[1], mix: su.mix, topics: su.topics, presenter: !!pres, creative: prev ? prev.creative : undefined };
       if (pres) pres.presentations.forEach(p => { if (!inSched(p.event)) S.schedule.push(p.event); });
       save();
       UI.setup = newSetup();
@@ -742,7 +781,7 @@
             <div class="badge__row lbl"><span>CHI 2027</span><span>${kind}</span><span>May 10–14</span></div>
             <div class="badge__icons">${ints.map(x => `<span class="badge__ico" style="--c:${CAT[x.id].color}" title="${CAT[x.id].name}">${icon(x.id)}</span>`).join('')}</div>
             <h3>${esc(u.name)}</h3>
-            <p class="badge__sub">${role}${u.email ? ' · ' + esc(u.email) : ''}</p>
+            <p class="badge__sub">${role}${u.org ? ' · ' + esc(u.org) : u.email ? ' · ' + esc(u.email) : ''}</p>
           </div>
           <div class="badge__face badge__back"${flipped ? '' : ' inert'}>
             <div class="cb" id="cb" role="img" aria-label="${esc(Creative.bioText(u, ints))}"></div>
@@ -1102,7 +1141,7 @@
   const TOUR_HOLD = 600; // ms a part is shown framed on its own before the panel pops up
   const lerp = (a, b, t) => a + (b - a) * t;
   const Tour = {
-    on: false, aside: false, i: 0, list: [], raf: 0, wait: 0, cur: null, last: null, still: 0, heldAt: 0, safe: 0, fw: 0, fh: 0, fixes: 0,
+    on: false, aside: false, to: null, i: 0, list: [], raf: 0, wait: 0, cur: null, last: null, still: 0, heldAt: 0, safe: 0, fw: 0, fh: 0, fixes: 0,
     phase: 'frame', // 'frame': moving into view · 'held': framed, waiting · 'panel': the panel is up
     where: '', ch: 0,
     // focus: 'bottom' = the step is about the foot of the part · list = the part is a list (the frame may end after a whole item)
@@ -1124,7 +1163,19 @@
     narrow: f => f.width < 760,
     top: f => (f.width < 760 ? 10 : TOUR_TOP - 12),
     bot: f => f.height - 12 - Tour.safe,
-    scroll(dy) { app.scrollTo({ top: Math.max(0, app.scrollTop + dy), behavior: FX.reduced ? 'auto' : 'smooth' }); },
+    // Scroll the page by dy. Tour.to remembers where the scroll will end, so the frame can head straight for
+    // where the part is going to be instead of chasing it while it is still on its way (which overshot and came back).
+    scroll(dy) {
+      const to = Math.max(0, Math.min(app.scrollHeight - app.clientHeight, app.scrollTop + dy));
+      Tour.to = to;
+      app.scrollTo({ top: to, behavior: FX.reduced ? 'auto' : 'smooth' });
+    },
+    // where the part will be once the page has finished scrolling
+    ahead(r) {
+      if (!r || Tour.to == null) return r;
+      const rem = Tour.to - app.scrollTop;
+      return Math.abs(rem) < 0.5 ? r : { ...r, y: r.y - rem };
+    },
     // How far the page has to scroll (down is positive) for a part to sit where its step wants it.
     // Phones: at the very top, so as much of it as possible shows. Wider screens: just under the top bar,
     // unless it is already in full view and either tall or in the upper part of the screen.
@@ -1264,6 +1315,8 @@
         const l = Tour.last, now = performance.now();
         const moved = !l || Math.abs(r.x - l.x) + Math.abs(r.y - l.y) + Math.abs(r.w - l.w) + Math.abs(r.h - l.h) >= 0.5;
         if (moved) Tour.still = now; // when it last moved
+        // the scroll has come to rest (or was cut short): stop predicting
+        if (Tour.to != null && (Math.abs(Tour.to - app.scrollTop) < 0.5 || now - Tour.still > 160)) Tour.to = null;
         Tour.last = { x: r.x, y: r.y, w: r.w, h: r.h, at: now };
         if (Tour.phase === 'frame' && now - Tour.still >= 110) {
           // at rest. If it settled a little off (the page was still arranging itself when the step began), nudge it once or twice more
@@ -1273,8 +1326,8 @@
         }
         else if (Tour.phase === 'held' && moved) Tour.phase = 'frame';
         else if (Tour.phase === 'held' && now - Tour.heldAt >= (FX.reduced ? 0 : TOUR_HOLD)) Tour.place(st, r, f);
-        const t = Tour.clip(st, r, f), c = Tour.cur || { x: 0, y: 0, w: f.width, h: f.height };
-        const k = FX.reduced ? 1 : 1 - Math.exp(-(l ? Math.min(64, now - l.at) : 16) / 70); // same glide at any frame rate
+        const t = Tour.clip(st, Tour.ahead(r), f), c = Tour.cur || { x: 0, y: 0, w: f.width, h: f.height };
+        const k = FX.reduced ? 1 : 1 - Math.exp(-(l ? Math.min(64, now - l.at) : 16) / 110); // same glide at any frame rate
         const near = (a, b) => (Math.abs(a - b) < 0.4 ? b : lerp(a, b, k));
         Tour.cur = { x: near(c.x, t.x), y: near(c.y, t.y), w: near(c.w, t.w), h: near(c.h, t.h) };
         hole.style.transform = `translate(${Tour.cur.x.toFixed(1)}px,${Tour.cur.y.toFixed(1)}px)`;
@@ -1383,7 +1436,10 @@
   const parts = () => location.hash.replace(/^#\/?/, '').split('/');
   const current = () => parts()[0] || '';
 
+  let route = '', prevRoute = '';
   function render() {
+    const now = location.hash.replace(/^#\/?/, '');
+    if (now !== route) { prevRoute = route; route = now; }
     // the dashboard tour holds the page until it is finished or skipped
     if (Tour.on) { if (current() !== 'dashboard') history.replaceState(null, '', '#/dashboard'); return; }
     const p = parts(), name = p[0] || '';
@@ -1405,7 +1461,7 @@
     back(el) {
       if (el.dataset.to === '@setup') {
         if (UI.setup.step > 0) { UI.setup.step--; Setup.paint(-1); } else go('join');
-      } else go(el.dataset.to);
+      } else { if (el.dataset.to === 'events') UI.evKeep = true; go(el.dataset.to); } // back to Events keeps its filters
     },
     mode(el) {
       const m = el.dataset.mode;
@@ -1447,7 +1503,7 @@
     replay() { Reveal.replay && Reveal.replay(); },
     retake() {
       const u = S.user;
-      UI.setup = Object.assign(newSetup(), u ? { name: u.name, email: u.email, role: u.role, mix: u.mix.slice(), topics: (u.topics || []).slice(), step: 1 } : {});
+      UI.setup = Object.assign(newSetup(), u ? { name: u.name, email: u.email, org: u.org || '', role: u.role, mix: u.mix.slice(), topics: (u.topics || []).slice(), step: STEPS.indexOf('role') } : {});
       if (!S.mode || S.mode === 'guest') S.mode = 'attendee';
       go('setup');
     },
@@ -1467,12 +1523,8 @@
     },
     toggle(el) { toggleSched(el.dataset.id); },
     ticket() { ticketSheet(); },
-    'toggle-sheet'(el) {
-      toggleSched(el.dataset.id);
-      const on = inSched(el.dataset.id);
-      el.classList.toggle('is-on', on);
-      el.textContent = on ? 'In my schedule — remove' : 'Add to my schedule';
-    },
+    'ev-pres'(el) { sheetScreen(presentersHTML(el.dataset.id), 1); },
+    'ev-pres-back'(el) { sheetScreen(eventHTML(el.dataset.id), -1); },
     event(el) { eventSheet(el.dataset.id); },
     'dash-day'(el) { UI.dashDay = +el.dataset.day; Dashboard.paintSchedule(); },
     'browse-day'(el) { UI.evKeep = true; UI.evDay = el.dataset.day != null ? +el.dataset.day : UI.dashDay; UI.evCats = []; UI.evType = null; go('events'); },
@@ -1582,7 +1634,7 @@
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.setup input')) { e.preventDefault(); const n = $('#next'); if (n && !n.disabled) n.click(); }
   });
 
-  window.APP = { screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
+  window.APP = { prevRoute: () => prevRoute, screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
     interestsOf, creativeOf, linkOf, footer,
     seen: k => !!S.seen[k], markSeen: k => { S.seen[k] = true; save(); } };
 

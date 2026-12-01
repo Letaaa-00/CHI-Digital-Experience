@@ -14,7 +14,7 @@
    The people and groups are sample content (data.js: GALLERY). The person using the app is added to the
    People view as "You", with the badge they made. Nothing about them leaves this device. */
 (function () {
-  const { CATS, CAT, EVENT, DAYS, ROOM, ROLES, PRESENTERS, GALLERY } = window.CHI;
+  const { CATS, CAT, EVENT, EVENTS, DAYS, ROOM, ROLES, PRESENTERS, GALLERY, ORGS } = window.CHI;
   const A = window.APP, Creative = window.Creative;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -42,7 +42,7 @@
     if (!u) return null;
     const pres = u.presenter && PRESENTERS[u.email] ? PRESENTERS[u.email] : null;
     return {
-      id: 'me', me: true, name: u.name, role: u.role, ints: A.interestsOf(u).map(x => x.id), links: u.links || {},
+      id: 'me', me: true, name: u.name, role: u.role, org: u.org || '', ints: A.interestsOf(u).map(x => x.id), links: u.links || {},
       at: pres ? pres.presentations.map(p => ({ event: p.event, part: p.kind, title: p.title })) : [],
       twin: pres ? pres.name : null, // a sample presenter account is not listed a second time under its own name
     };
@@ -52,6 +52,48 @@
     return (mine ? [mine] : []).concat(GALLERY.people.filter(p => !(mine && mine.twin === p.name)));
   }
   const groupById = id => GALLERY.groups.find(g => g.id === id);
+  // someone tapped on the venue map (map.js): not listed in the gallery, but they have a page of their own
+  const fromMap = id => (A.mapPerson ? A.mapPerson(id) : null);
+  const personById = id => people().find(x => x.id === id) || GALLERY.people.find(x => x.id === id) || fromMap(id) || named()[id];
+
+  /* ---------- who presents an event ----------
+     Everyone in the gallery who lists the event, you included when you present there, and the people named in
+     the event's line ("Chair: S. Lindqvist", "Organisers: M. Tavares, J. Oyelaran", "Moderator: …", "Hosts: …"). A named
+     person who is not in the gallery gets a page of their own, set from the event's domain. */
+  const PART = { Chair: 'Session chair', 'General Chairs': 'General chair', Organisers: 'Workshop organiser', Moderator: 'Panel moderator', Hosts: 'Host', Host: 'Host' };
+  // the line may have several parts ("General Chairs: A. Moreau, K. Osei · Keynote speaker TBA"); only named roles count
+  const namesIn = e => (e.people || '').split(/\s+·\s+/).flatMap(seg => {
+    const m = /^(Chair|General Chairs|Organisers|Moderator|Hosts|Host):\s*(.+)$/.exec(seg);
+    return m ? m[2].split(/\s*,\s*/).map(name => ({ name, part: PART[m[1]] })) : [];
+  });
+  const same = (a, b) => a.split(' ').pop() === b.split(' ').pop() && a[0] === b[0]; // "N. Okafor" is Ngozi Okafor
+  const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  let NAMED = null;
+  function named() {
+    if (NAMED) return NAMED;
+    NAMED = {};
+    EVENTS.forEach(e => namesIn(e).forEach(({ name, part }) => {
+      if (GALLERY.people.some(p => same(p.name, name))) return;
+      const id = 'x-' + slug(name), h = hash(name);
+      let two = CATS[h % CATS.length].id; if (two === e.cat) two = CATS[(h + 1) % CATS.length].id;
+      const p = NAMED[id] || (NAMED[id] = { id, name, role: 'researcher', org: ORGS[h % (ORGS.length - 1)], ints: [e.cat, two], bio: '', at: [], links: ['linkedin'] });
+      p.at.push({ event: e.id, part, title: '' });
+    }));
+    return NAMED;
+  }
+  function presentersOf(id) {
+    const e = EVENT[id];
+    if (!e) return [];
+    const list = people().filter(p => p.at.some(a => a.event === id));
+    namesIn(e).forEach(({ name, part }) => {
+      if (list.some(p => same(p.name, name))) return;
+      const g = GALLERY.people.find(p => same(p.name, name));
+      if (g) list.push({ ...g, at: g.at.concat({ event: id, part, title: '' }) });
+      else if (named()['x-' + slug(name)]) list.push(named()['x-' + slug(name)]);
+    });
+    return list;
+  }
+  A.presentersOf = presentersOf;
   const whole = g => g.cats.length > 1; // the one group for all of CHI
 
   // What the collage engine needs to draw a badge: someone to draw (name, mix, sentence, seed) and their
@@ -65,7 +107,7 @@
       return { u, ints: A.interestsOf(u) };
     }
     if (kind === 'p') {
-      const p = GALLERY.people.find(x => x.id === id);
+      const p = GALLERY.people.find(x => x.id === id) || fromMap(id) || named()[id];
       return p ? { u: { name: p.name, mix: mixOf(p.ints), creative: { v: 2, bio: p.bio, seed: 1 + hash(p.name) % 900, images: [] } }, ints: p.ints.map(c => ({ id: c })) } : null;
     }
     const g = groupById(id);
@@ -145,11 +187,15 @@
   }
   function personPage(p) {
     const key = 'p:' + p.id, first = p.name.split(' ')[0];
-    return `${A.bar({ back: 'gallery' })}<section class="gpage" style="--c:${CAT[p.ints[0]].color}">
+    const prev = A.prevRoute ? A.prevRoute() : '';
+    const back = prev && !/^gallery\/person\//.test(prev) ? prev : p.from || 'gallery';
+    return `${A.bar({ back })}<section class="gpage" style="--c:${CAT[p.ints[0]].color}">
       <div class="gpage__badge"><div class="gbadge"><div class="cb"${p.me ? ' id="cb"' : ''} data-badge="${key}" role="img" aria-label="${p.me ? 'Your' : esc(first) + '’s'} creative badge"></div></div></div>
       <div class="gpage__body">
         <p class="lbl">${esc([roleTag(p)].concat(parts(p)).join(' · '))}${p.me ? ' · You' : ''}</p>
         <h1>${esc(p.name)}</h1>
+        ${p.org ? `<p class="gpage__org">${esc(p.org)}</p>` : ''}
+        ${p.note ? `<p class="tag gpage__note">${esc(p.note)}</p>` : ''}
         <p class="gpage__bio" id="g-bio">${esc(bioOf(key))}</p>
         <ul class="gints" aria-label="Interests">${p.ints.map(id => `<li><a href="#/gallery/group/${id}" style="--c:${CAT[id].color}">${A.icon(id)}${CAT[id].name}</a></li>`).join('')}</ul>
         ${p.at.length ? `<h2 class="lbl gpage__h">At CHI 2027</h2><div class="gats">${p.at.map(atRow).join('')}</div>` : ''}
@@ -184,7 +230,7 @@
   const Gallery = {
     html(arg) {
       arg = arg || [];
-      if (arg[0] === 'person') { const p = people().find(x => x.id === arg[1]); if (p) return personPage(p); }
+      if (arg[0] === 'person') { const p = personById(arg[1]); if (p) return personPage(p); }
       if (arg[0] === 'group') { const g = groupById(arg[1]); if (g) return groupPage(g); }
       return listPage(arg[0] === 'groups' ? 'groups' : 'people');
     },
