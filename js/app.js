@@ -1183,9 +1183,6 @@
 
         ${secHead('Known limits')}
         <p>The venue map and the Community Gallery are pictures first. The small dots and strips in them are below the usual size for a target; the same people and rooms can be reached through the room list, the person cards and the gallery's zoom slider.</p>
-
-        ${secHead('Tell us')}
-        <p>Something in the way? Write to <b>[contact email]</b> with what you were trying to do and what happened, and we will fix it.</p>
       </section>${footer()}`;
     },
   };
