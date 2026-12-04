@@ -221,16 +221,14 @@
     if (sheetReturn && sheetReturn.focus && !now) sheetReturn.focus({ preventScroll: true });
   }
 
-  // The event sheet. Saving it to your schedule is the round button beside the title; below, the presenters
-  // (straight to their profile when there is one, a list on a second screen of the same sheet when there are more)
-  // and the room on the map.
+  // The event sheet. Saving it to your schedule is the round button beside the title; below, Presenters Info
+  // (everyone presenting, chairing or hosting, in a list on a second screen of the same sheet, even when there is
+  // only one) and the room on the map.
   const presentersOf = id => (window.APP.presentersOf ? window.APP.presentersOf(id) : []);
   function eventHTML(id) {
     const e = EVENT[id], c = CAT[e.cat], mine = presentingAt(id), who = presentersOf(id);
     const onMap = parts()[0] === 'map'; // already on the map: no need to send them there
-    const presBtn = !who.length ? ''
-      : who.length === 1 ? `<button class="btn btn--ghost" data-go="gallery/person/${who[0].id}">Check the presenter</button>`
-      : `<button class="btn btn--ghost" data-act="ev-pres" data-id="${id}">Check the presenters <span class="evd__n">${who.length}</span></button>`;
+    const presBtn = who.length ? `<button class="btn btn--ghost" data-act="ev-pres" data-id="${id}">Presenters Info</button>` : '';
     return `<div class="evd" style="--c:${c.color}">
       <div class="evd__top"><div class="evd__ico">${icon(e.cat)}</div><p class="lbl">${TYPES[e.type]}<br><span>${c.name}</span></p></div>
       <div class="evd__head">
@@ -287,7 +285,7 @@
     const cur = current();
     const who = S.user ? `Signed in as <b>${esc(S.user.name)}</b>` : 'Browsing in <b>guest mode</b>';
     menuEl.innerHTML = `<div class="menu__top">${logo('#/home')}<button class="burger is-open" data-act="close-menu" aria-label="Close menu"><i></i><i></i></button></div>
-      <nav class="menu__nav">${NAV.map(([r, n], i) => `<a href="#/${r}" class="${cur === r ? 'is-cur' : ''}" style="--i:${i}"><span class="lbl">0${i + 1}</span><b>${n}</b>${r === 'dashboard' && S.schedule.length ? `<em>${S.schedule.length}</em>` : ''}</a>`).join('')}</nav>
+      <nav class="menu__nav">${NAV.map(([r, n], i) => `<a href="#/${r}" class="${cur === r ? 'is-cur' : ''}" style="--i:${i}"><b>${n}</b>${r === 'dashboard' && S.schedule.length ? `<em>${S.schedule.length}</em>` : ''}</a>`).join('')}</nav>
       <div class="menu__foot" style="--i:6">
         <p>${who}</p>
         <div>${S.user ? `<button class="btn btn--ghost btn--sm" data-act="logout">Log out</button>` : `<button class="btn btn--primary btn--sm" data-go="join">Join Conference</button>`}
@@ -341,12 +339,15 @@
     return list;
   }
   // creative-badge settings, always in a known shape. bio is the person's own sentence; '' means "use the suggested one".
+  // images are the work samples (the first is the person's main work, their cover in the Community Gallery);
+  // personal are the interest images. Both kinds appear in the collage.
   function creativeOf(u) {
     const c = u.creative || {};
     let h = 0; for (const ch of u.name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     u.creative = {
       v: 2, bio: c.v === 2 && typeof c.bio === 'string' ? c.bio : '', seed: c.seed || 1 + (h % 900),
       images: (Array.isArray(c.images) ? c.images : []).filter(Creative.okImage).slice(0, Creative.MAX_IMAGES),
+      personal: (Array.isArray(c.personal) ? c.personal : []).filter(Creative.okImage).slice(0, Creative.MAX_PERSONAL),
     };
     return u.creative;
   }
@@ -366,12 +367,12 @@
     return '';
   }
   const linksOf = u => { u.links = Object.assign({ linkedin: '', instagram: '' }, u.links); return u.links; };
-  // uploaded images are shrunk and kept in this browser only
-  function shrink(file) {
+  // uploaded images are shrunk (to `side` pixels on their longer side) and kept in this browser only
+  function shrink(file, side) {
     return new Promise((res, rej) => {
       const url = URL.createObjectURL(file), img = new Image();
       img.onload = () => {
-        const k = Math.min(1, 640 / Math.max(img.width, img.height));
+        const k = Math.min(1, side / Math.max(img.width, img.height));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
         const x = c.getContext('2d');
@@ -384,20 +385,27 @@
       img.src = url;
     });
   }
-  async function addImages(files) {
-    const cr = creativeOf(S.user);
+  // kind: 'work' (a work sample) or 'personal' (an interest image). Work samples are kept larger: the first
+  // one is shown on its own, in the gallery and on the person's page.
+  async function addImages(files, kind) {
+    const cr = creativeOf(S.user), work = kind !== 'personal';
+    const list = work ? cr.images : cr.personal, max = work ? Creative.MAX_IMAGES : Creative.MAX_PERSONAL, had = cr.images.length;
     let bad = 0;
     for (const f of Array.from(files)) {
-      if (cr.images.length >= Creative.MAX_IMAGES) break;
+      if (list.length >= max) break;
       if (!/^image\//.test(f.type)) { bad++; continue; }
       try {
-        cr.images.push(await shrink(f));
-        if (!save()) { cr.images.pop(); toast('No room left on this device for that image'); break; }
+        list.push(await shrink(f, work ? 960 : 640));
+        if (!save()) { list.pop(); toast('No room left on this device for that image'); break; }
       } catch (e) { bad++; }
     }
     if (bad) toast(bad === 1 ? 'One file wasn’t an image we could read' : `${bad} files weren’t images we could read`);
+    UI.coverNew = !had && cr.images.length > 0; // the first work sample: the gallery preview makes its entrance
     Dashboard.paintEditor();
+    profileChanged();
   }
+  // whatever shows the person's profile somewhere else on the page (their gallery page, the Works grid) keeps up
+  const profileChanged = () => document.dispatchEvent(new CustomEvent('chi:profile'));
   function recommend(limit) {
     const top = S.user ? interestsOf(S.user) : [];
     let pool = EVENTS.filter(e => !inSched(e.id) && !presentingAt(e.id));
@@ -769,11 +777,26 @@
       // on the way out the badge turns back to its front, so that is the side shown on the next visit
       return () => { Dashboard.unmountProfile && Dashboard.unmountProfile(); stopTour && stopTour(); UI.flipped = false; };
     },
+    // the line under the name on the badge: what you do, and where (or your email, when you gave no institution)
+    subText() {
+      const u = S.user, role = (ROLES.find(r => r.id === u.role) || {}).tag || 'Attendee';
+      return role + (u.org ? ' · ' + u.org : u.email ? ' · ' + u.email : '');
+    },
+    // the name, institution or role was edited: the badge's front and both collages follow
+    syncProfile() {
+      const u = S.user, b = $('#badge');
+      if (b) {
+        const h = $('h3', b), sub = $('.badge__sub', b), face = $('#cb');
+        if (h) h.textContent = u.name;
+        if (sub) sub.textContent = Dashboard.subText();
+        if (face) face.setAttribute('aria-label', Creative.bioText(u, interestsOf(u)));
+      }
+      Dashboard.drawCreative();
+    },
     // the simple badge (front) and the creative badge (back); a click flips it
     badge() {
       const u = S.user, ints = interestsOf(u);
       creativeOf(u);
-      const role = (ROLES.find(r => r.id === u.role) || {}).tag || 'Attendee';
       const kind = S.mode === 'visitor' ? 'Visitor' : u.presenter ? 'Presenter' : 'Attendee';
       const flipped = !!UI.flipped;
       return `<div class="badge ${flipped ? 'is-flipped' : ''}" id="badge" tabindex="0" role="button" aria-pressed="${flipped}" aria-label="Your badge. Activate to flip between the simple side and the creative side.">
@@ -782,37 +805,60 @@
             <div class="badge__row lbl"><span>CHI 2027</span><span>${kind}</span><span>May 10–14</span></div>
             <div class="badge__icons">${ints.map(x => `<span class="badge__ico" style="--c:${CAT[x.id].color}" title="${CAT[x.id].name}">${icon(x.id)}</span>`).join('')}</div>
             <h3>${esc(u.name)}</h3>
-            <p class="badge__sub">${role}${u.org ? ' · ' + esc(u.org) : u.email ? ' · ' + esc(u.email) : ''}</p>
+            <p class="badge__sub">${esc(Dashboard.subText())}</p>
           </div>
           <div class="badge__face badge__back"${flipped ? '' : ' inert'}>
             <div class="cb" id="cb" role="img" aria-label="${esc(Creative.bioText(u, ints))}"></div>
-            <button class="badge__edit" data-act="cb-edit" aria-label="Edit creative badge">${G.edit}</button>
           </div>
         </div>
       </div>
       <div class="dash__mix">${mixBar(u.mix, 'tip')}</div>
+      <div class="dash__edit"><button class="btn btn--ghost" id="dash-edit" data-act="cb-edit">${G.edit} Edit Profile</button></div>
       <div class="dash__ticket"><button class="btn btn--primary" data-act="ticket">${G.qr} Show my ticket</button></div>
       <div class="dash__actions"><button class="btn btn--text btn--sm" data-go="icon">Show my icon</button></div>`;
     },
-    // the editor for the creative side, shown in the sheet with a small live preview
+    /* Edit Profile, in the sheet. From the top: who you are, your sentence, your links, the creative badge they
+       make (with Shuffle under it), your pictures in two rows (work samples, then interest images) and, once
+       there is a work sample, how the Community Gallery will show you. Done goes on to the share screen (share.js). */
     editorHTML() {
       const u = S.user, cr = creativeOf(u), ints = interestsOf(u), links = linksOf(u);
       const bad = k => (links[k] && !linkOf(k, links[k]) ? ' aria-invalid="true"' : '');
       const suggested = Creative.defaultBio(u, ints), text = cr.bio || suggested;
-      const n = Creative.bioWords(text).length, full = cr.images.length >= Creative.MAX_IMAGES;
+      const n = Creative.bioWords(text).length, main = cr.images[0];
+      // one row of pictures: what is there, then a + while there is room
+      const row = (kind, list, max, label, what) => `<div class="cbe__field"><span class="lbl"><span>${label}</span><em>${list.length} / ${max}</em></span>
+          <div class="cbe__imgs">${list.map((src, i) => `<span class="cbe__thumb${kind === 'work' && !i ? ' is-main' : ''}" style="background-image:url(${src})">${
+            kind !== 'work' ? '' : i ? `<button class="cbe__pick" data-act="cb-main" data-i="${i}" aria-label="Make ${what} ${i + 1} your main work"></button>` : '<em class="cbe__main">Main</em>'}<button class="cbe__rm" data-act="cb-rm" data-kind="${kind}" data-i="${i}" aria-label="Remove ${what} ${i + 1}">${G.close}</button></span>`).join('')}
+            ${list.length >= max ? '' : `<button class="cbe__add" data-act="cb-add" data-kind="${kind}" aria-label="Add ${what}s">${G.plus}</button><input type="file" data-file="${kind}" accept="image/*" multiple hidden>`}</div></div>`;
       return `<div class="cbe">
-        <h2>Creative badge</h2>
-        <div class="cbe__preview"><div class="cb" id="cb-prev"></div></div>
+        <h2>Edit Profile</h2>
+        <div class="cbe__field"><span class="lbl">Name</span>
+          <input class="cbe__in" id="pf-name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60" aria-label="Name" value="${esc(u.name)}"></div>
+        <div class="cbe__field"><span class="lbl"><span>University or organization</span><em>Optional</em></span>
+          <input class="cbe__in" id="pf-org" type="text" autocomplete="organization" autocapitalize="words" maxlength="80" placeholder="Where you study or work" aria-label="University or organization" value="${esc(u.org || '')}"></div>
+        <div class="cbe__field"><span class="lbl">Role</span>
+          <div class="cbe__roles" role="radiogroup" aria-label="Role">${ROLES.map(r => `<button class="fchip${u.role === r.id ? ' is-on' : ''}" role="radio" aria-checked="${u.role === r.id}" data-act="cb-role" data-id="${r.id}">${r.tag}</button>`).join('')}</div></div>
+        <hr class="cbe__hr">
         <label class="cbe__field"><span class="lbl">Bio <em id="cb-count" class="${n >= Creative.BIO_WORDS ? 'is-full' : ''}">${n} / ${Creative.BIO_WORDS} words</em></span>
           <textarea id="cb-bio" rows="3" maxlength="180" autocomplete="off" spellcheck="false" placeholder="${esc(suggested)}">${esc(text)}</textarea></label>
         <button class="link cbe__reset" data-act="cb-reset"${cr.bio ? '' : ' hidden'}>Use the suggested sentence</button>
-        <div class="cbe__field"><span class="lbl"><span>Images · Upload relevant works or personal interests</span><em>${cr.images.length} / ${Creative.MAX_IMAGES}</em></span>
-          <div class="cbe__imgs">${cr.images.map((src, i) => `<span class="cbe__thumb" style="background-image:url(${src})"><button data-act="cb-rm" data-i="${i}" aria-label="Remove image ${i + 1}">${G.close}</button></span>`).join('')}
-            ${full ? '' : `<button class="cbe__add" data-act="cb-add" aria-label="Add images">${G.plus}</button><input type="file" id="cb-file" accept="image/*" multiple hidden>`}</div></div>
-        <div class="cbe__field"><span class="lbl"><span>Links · Shown on your Community Gallery page</span><em>Optional</em></span>
+        <hr class="cbe__hr">
+        <div class="cbe__field"><span class="lbl"><span>Links · Shown on your profile</span><em>Optional</em></span>
           <input class="cbe__in" id="cb-in" data-link="linkedin" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="LinkedIn: linkedin.com/in/your-name" aria-label="LinkedIn profile" value="${esc(links.linkedin)}"${bad('linkedin')}>
           <input class="cbe__in" id="cb-ig" data-link="instagram" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="140" placeholder="Instagram: @yourhandle" aria-label="Instagram" value="${esc(links.instagram)}"${bad('instagram')}></div>
-        <div class="cbe__row"><button class="btn btn--ghost" data-act="cb-shuffle">Shuffle</button><button class="btn btn--primary" data-act="close-sheet">Done</button></div>
+        <hr class="cbe__hr">
+        <div class="cbe__field"><span class="lbl">Creative badge</span>
+          <div class="cbe__preview"><div class="cb" id="cb-prev"></div></div>
+          <button class="btn btn--ghost btn--sm cbe__shuffle" data-act="cb-shuffle">Shuffle</button></div>
+        <hr class="cbe__hr">
+        ${row('work', cr.images, Creative.MAX_IMAGES, `Work samples (${Creative.MAX_IMAGES} max)`, 'work sample')}
+        ${row('personal', cr.personal, Creative.MAX_PERSONAL, `Interest images (${Creative.MAX_PERSONAL} max)`, 'interest image')}
+        <p class="cbe__note">${cr.images.length > 1 ? 'Both rows join your creative badge. The first work sample is your main work: tap another to put it first.' : 'Both rows join your creative badge. Your first work sample is also your main work in the Community Gallery.'}</p>
+        ${main ? `<hr class="cbe__hr">
+        <div class="cbe__field cbe__cover${UI.coverNew ? ' is-new' : ''}" id="cbe-cover"><span class="lbl"><span>Your main work</span><em>Gallery preview</em></span>
+          <div class="cbe__tile"><span class="wtile wtile--demo" style="--k:${window.Works.scaleOf(main)}"><span class="wtile__in"><img class="art" src="${main}" alt="Your main work"></span><span class="wtile__name" id="cbe-cover-name">${esc(u.name)}</span></span></div>
+          <p class="cbe__note">This is how you show in the Community Gallery, under People. <span class="if-hover">Pointing at it shows your name; a click opens your profile.</span><span class="if-touch">A tap on it opens your profile.</span></p></div>` : ''}
+        <div class="cbe__foot"><button class="btn btn--primary" data-act="cb-done">Done</button></div>
       </div>`;
     },
     openEditor() {
@@ -825,6 +871,9 @@
       const el = $('.cbe');
       if (el) el.outerHTML = Dashboard.editorHTML();
       Dashboard.drawCreative();
+      // the gallery preview has just appeared: bring it into view, so it is seen arriving
+      if (UI.coverNew) { const c = $('#cbe-cover'); c && c.scrollIntoView({ block: 'nearest', behavior: FX.reduced ? 'auto' : 'smooth' }); }
+      UI.coverNew = false;
     },
     paintProfile() {
       const el = $('#dash-profile'); if (!el || !S.user) return;
@@ -847,7 +896,7 @@
       let raf = 0;
       const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(Dashboard.drawCreative); });
       ro.observe(b);
-      b.addEventListener('click', e => { if (!e.target.closest('.badge__edit')) Dashboard.flip(); });
+      b.addEventListener('click', () => Dashboard.flip());
       b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); Dashboard.flip(); } });
       // a small twist soon after the badge appears and again every few seconds, to show it has another side.
       // It waits while the badge is being handled, has just been flipped, or something is open over the page.
@@ -1128,12 +1177,12 @@
        2. a moment later (TOUR_HOLD) a small panel pops up and explains it.
      On phones the panel sits along the bottom edge and the top bar steps aside, so the framed part has the
      whole screen to itself first. Where the panel then covers the foot of a tall part, the frame stops above
-     it (after a whole item, for a list); and when the step is about something down there (the pencil at the
-     foot of the badge) the page moves up to show it. On wider screens the panel goes beside, below or above
+     it (after a whole item, for a list); and when the step is about something down there (the Edit Profile
+     button under the badge) the page moves up to show it. On wider screens the panel goes beside, below or above
      the part. While the tour runs the page underneath can't be used, scrolled or left; Skip (or Escape) ends
      it. It shows once on this device, the first time someone with a badge opens their dashboard.
      The badge itself still answers a tap: on the first step, tapping it turns it over and moves on to the
-     second; on the second, tapping the pencil opens the editor for real while the tour steps aside, points
+     second; on the second, tapping Edit Profile opens the editor for real while the tour steps aside, points
      at the drawer's close button, and picks up again at the third step once the drawer is closed. */
   const tourEl = document.getElementById('tour');
   tourEl && tourEl.addEventListener('click', e => Tour.tap(e));
@@ -1152,8 +1201,8 @@
       return [
         { els: () => [$('#badge')], flip: false, twist: true, title: 'This is your badge',
           text: `Your interest icons and your name. Save ${n} events from another area and its icon joins. Tap the badge to turn it over.` },
-        { els: () => [$('#badge')], flip: true, hint: true, focus: 'bottom', title: 'The other side is yours',
-          text: 'Your creative badge. Tap the pencil to rewrite your sentence and add images of your work or interests.' },
+        { els: () => [$('#badge'), $('.dash__edit')], flip: true, hint: true, focus: 'bottom', title: 'The other side is yours',
+          text: 'Your creative badge. Tap Edit Profile to rewrite your sentence and add images of your work. The first one is your cover in the Community Gallery.' },
         $('#dash-pres') && { els: sec('#dash-pres'), list: true, title: 'My Presentations',
           text: myPresentations().length ? 'Your slots, rooms and what to prepare for each.' : 'Presenting a paper, poster or demo? Link your registration email and your slots show up here.' },
         { els: sec('#dash-sched'), list: true, title: 'My Schedule', text: 'Every event you save lands here, day by day.' },
@@ -1212,15 +1261,15 @@
       Tour.i = i; Tour.phase = 'frame'; Tour.still = performance.now(); Tour.last = null; Tour.fw = f.width; Tour.fh = f.height; Tour.fixes = 0;
       card.classList.remove('is-on'); card.inert = true; // out of sight and out of reach until it is set down again
       if (st.flip != null) Dashboard.flip(st.flip);
-      const ed = $('.badge__edit'); ed && ed.classList.toggle('is-hint', !!st.hint);
+      const ed = $('#dash-edit'); ed && ed.classList.toggle('is-hint', !!st.hint);
       const r = Tour.rect(st, f), dy = r ? Tour.aim(r, f) : 0;
       if (Math.abs(dy) > 3) Tour.scroll(dy);
     },
-    // What a tap on the dimmed page reaches while the tour runs: the badge on step 1, the pencil on step 2
+    // What a tap on the dimmed page reaches while the tour runs: the badge on step 1, Edit Profile on step 2
     target(x, y) {
       const hit = (el, pad) => { if (!el) return false; const b = el.getBoundingClientRect(); return x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad; };
       if (Tour.i === 0 && hit($('#badge'), 0)) return 'flip';
-      if (Tour.i === 1 && hit($('.badge__edit'), 10)) return 'edit';
+      if (Tour.i === 1 && hit($('#dash-edit'), 4)) return 'edit';
       return null;
     },
     tap(e) {
@@ -1230,11 +1279,11 @@
       else if (t === 'edit') Tour.toEditor();
     },
     hover(e) { if (Tour.on && !Tour.aside) tourEl.style.cursor = Tour.target(e.clientX, e.clientY) ? 'pointer' : ''; },
-    // Step 2, pencil tapped: the real editor drawer opens; the tour fades out of the way and its close button pulses.
+    // Step 2, Edit Profile tapped: the real editor drawer opens; the tour fades out of the way and its close button pulses.
     toEditor() {
       Tour.aside = true;
       const card = $('.tour__card', tourEl); card.classList.remove('is-on'); card.inert = true;
-      const ed = $('.badge__edit'); ed && ed.classList.remove('is-hint');
+      const ed = $('#dash-edit'); ed && ed.classList.remove('is-hint');
       tourEl.classList.add('is-aside'); tourEl.style.cursor = '';
       Dashboard.openEditor();
       const x = $('.sheet__x', sheetEl); x && x.classList.add('is-hint');
@@ -1342,7 +1391,7 @@
       tourEl.classList.remove('is-aside'); tourEl.style.cursor = '';
       S.seen.dash = true; save();
       app.inert = false; app.classList.remove('is-touring');
-      const ed = $('.badge__edit'); ed && ed.classList.remove('is-hint');
+      const ed = $('#dash-edit'); ed && ed.classList.remove('is-hint');
       Dashboard.flip(false);
       tourEl.classList.remove('is-on');
       setTimeout(() => { if (!Tour.on) { tourEl.hidden = true; tourEl.innerHTML = ''; } }, 320);
@@ -1513,9 +1562,18 @@
     'tour-skip'() { Tour.end(); },
     reset() { S = blank(); save(); UI.setup = newSetup(); UI.evCats = []; UI.evType = null; UI.evDay = UI.dashDay = 0; go(''); toast('Prototype reset'); },
     'cb-edit'() { Dashboard.openEditor(); },
-    'cb-add'() { const f = $('#cb-file'); f && f.click(); },
-    'cb-rm'(el) { creativeOf(S.user).images.splice(+el.dataset.i, 1); save(); Dashboard.paintEditor(); },
-    'cb-reset'() { creativeOf(S.user).bio = ''; save(); Dashboard.paintEditor(); },
+    'cb-add'(el) { const f = $(`[data-file="${el.dataset.kind}"]`); f && f.click(); },
+    'cb-rm'(el) { const cr = creativeOf(S.user); (el.dataset.kind === 'personal' ? cr.personal : cr.images).splice(+el.dataset.i, 1); save(); Dashboard.paintEditor(); profileChanged(); },
+    // a work sample is tapped: it moves to the front and becomes the main work
+    'cb-main'(el) { const list = creativeOf(S.user).images, i = +el.dataset.i; if (list[i]) { list.unshift(list.splice(i, 1)[0]); save(); Dashboard.paintEditor(); profileChanged(); } },
+    'cb-role'(el) {
+      S.user.role = el.dataset.id; save();
+      $$('.cbe__roles .fchip').forEach(b => { const on = b === el; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
+      Dashboard.syncProfile(); profileChanged();
+    },
+    'cb-reset'() { creativeOf(S.user).bio = ''; save(); Dashboard.paintEditor(); profileChanged(); },
+    // Done: on to the share screen (share.js), in the same drawer
+    'cb-done'() { const sh = window.APP.share; if (sh && S.user) sh.open(); else closeSheet(); },
     'cb-shuffle'() {
       const cr = creativeOf(S.user), faces = $$('#cb, #cb-prev');
       cr.seed = cr.seed % 9000 + 1; save();
@@ -1597,7 +1655,24 @@
       if (r) r.hidden = !cr.bio;
       const face = $('#cb'); if (face) face.setAttribute('aria-label', Creative.bioText(S.user, ints));
       Dashboard.drawCreative();
-      document.dispatchEvent(new CustomEvent('chi:profile')); // the gallery page of the person editing keeps up
+      profileChanged(); // the gallery page of the person editing keeps up
+    }
+    if ((t.id === 'pf-name' || t.id === 'pf-org') && S.user) {
+      // name and institution. A name can't be empty: until there is one again, the last one stays
+      const v = t.value.replace(/\s+/g, ' ').trim();
+      if (t.id === 'pf-name') {
+        if (!v) { t.setAttribute('aria-invalid', 'true'); return; }
+        t.removeAttribute('aria-invalid');
+        S.user.name = v;
+        // a sentence still on the suggested wording follows the new name
+        const cr = creativeOf(S.user), bio = $('#cb-bio'), sug = Creative.defaultBio(S.user, interestsOf(S.user));
+        if (bio) { bio.placeholder = sug; if (!cr.bio) bio.value = sug; }
+        const c = $('#cb-count'); if (c && !cr.bio) c.textContent = `${Creative.bioWords(sug).length} / ${Creative.BIO_WORDS} words`;
+        const nm = $('#cbe-cover-name'); if (nm) nm.textContent = v;
+      } else S.user.org = v;
+      save();
+      Dashboard.syncProfile();
+      profileChanged();
     }
     if (t.dataset && t.dataset.link && S.user) {
       // a profile link, kept as typed; it only shows once it reads as a link to that site
@@ -1605,18 +1680,22 @@
       linksOf(S.user)[site] = t.value.trim();
       save();
       if (t.value.trim() && !linkOf(site, t.value)) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid');
-      document.dispatchEvent(new CustomEvent('chi:profile'));
+      profileChanged();
     }
   });
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'cb-file' && S.user) { addImages(t.files); return; }
+    if (t.dataset && t.dataset.file && S.user) { addImages(t.files, t.dataset.file); return; }
     if (t.dataset && t.dataset.check) {
       S.checks[t.dataset.check] = t.checked; save();
       const pid = t.dataset.check.split(':')[0];
       const boxes = $$(`[data-check^="${pid}:"]`);
       const c = $(`[data-count="${pid}"]`); if (c) c.textContent = `${boxes.filter(b => b.checked).length}/${boxes.length}`;
     }
+  });
+  document.addEventListener('focusout', e => {
+    const t = e.target;
+    if (t.id === 'pf-name' && S.user && !t.value.trim()) { t.value = S.user.name; t.removeAttribute('aria-invalid'); }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'linkform') return;
@@ -1635,8 +1714,11 @@
     if (e.key === 'Enter' && e.target.matches && e.target.matches('.setup input')) { e.preventDefault(); const n = $('#next'); if (n && !n.disabled) n.click(); }
   });
 
-  window.APP = { prevRoute: () => prevRoute, screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
-    interestsOf, creativeOf, linkOf, footer,
+  window.APP = { prevRoute: () => prevRoute, screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, sheetScreen, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
+    interestsOf, creativeOf, linkOf, linksOf, onColor, footer, mode: () => S.mode,
+    // back from the share screen to the editor, in the same drawer
+    editProfile: () => { sheetScreen(Dashboard.editorHTML(), -1); Dashboard.drawCreative(); },
+    subText: () => Dashboard.subText(),
     seen: k => !!S.seen[k], markSeen: k => { S.seen[k] = true; save(); } };
 
   wide.addEventListener('change', () => { if (current() === 'dashboard') Dashboard.paintSchedule(); });

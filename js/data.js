@@ -289,14 +289,19 @@
   const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ø/g, 'o').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // the institution is picked from ORGS by name, so it stays the same on every visit
   const orgOf = name => ORGS[[...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % (ORGS.length - 1)];
-  const person = (name, role, a, b, bio, at, links) =>
-    ({ id: slug(name), name, role, org: orgOf(name), ints: [a, b], bio, at: at.map(([event, part, title]) => ({ event, part, title: title || '' })), links: links.split(' ') });
+  // `work` is the title of the piece a person shows in the gallery's Works view. Left out, it is the title of
+  // the first thing they present; someone who presents nothing of their own (a chair, a host) has no work
+  // unless one is named. The picture itself is generated (works.js): the sample people have uploaded nothing.
+  const person = (name, role, a, b, bio, at, links, work) => {
+    const list = at.map(([event, part, title]) => ({ event, part, title: title || '' }));
+    return { id: slug(name), name, role, org: orgOf(name), ints: [a, b], bio, at: list, links: links.split(' '), work: work || (list.find(x => x.title) || {}).title || '' };
+  };
   const GALLERY = {
     people: [
       person('Alex Rivera', 'researcher', 'physical', 'playful', 'Hi! I am Alex Rivera knitting sleeves that carry a squeeze across an ocean. Try one at CHI 27',
         [['e11', 'Paper', 'Soft Signals: Knitted Haptic Sleeves for Remote Co-Presence'], ['e08', 'Demo', 'Soft Signals — try the sleeve']], 'linkedin instagram'),
       person('Ngozi Okafor', 'researcher', 'ai', 'social', 'Hello, I am Ngozi Okafor asking when people should trust a machine that talks back',
-        [['e02', 'Session chair']], 'linkedin'),
+        [['e02', 'Session chair']], 'linkedin', 'Trust, Week by Week: A Diary Study of Talking Assistants'),
       person('Leila Haddad', 'researcher', 'access', 'spatial', 'I am Leila Haddad building transit maps you can hear, with blind travellers, for CHI 27',
         [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding With Blind Travellers']], 'linkedin'),
       person('Kenji Ishida', 'researcher', 'physical', 'spatial', 'Hi! Kenji Ishida here making skin feel things that are not there at CHI 27',
@@ -312,7 +317,7 @@
       person('Eva Novak', 'practitioner', 'privacy', 'ai', 'Hi! I am Eva Novak fixing consent pop-ups so that yes means yes',
         [['e13', 'Paper', 'Yes Means Yes: Consent Prompts People Actually Read']], 'linkedin'),
       person('Priya Ramanathan', 'educator', 'edu', 'ai', 'I am Priya Ramanathan watching what students do with AI tutors when nobody is looking',
-        [['e09', 'Session chair']], 'linkedin'),
+        [['e09', 'Session chair']], 'linkedin', 'Margin Notes: What Students Ask an AI Tutor'),
       person('Ida Sørensen', 'researcher', 'playful', 'society', 'Hey! Ida Sørensen here playing games about climate, seriously, at CHI 27',
         [['e16', 'Paper', 'Seriously Playing: A Climate Game for City Councils']], 'linkedin instagram'),
       person('Viktor Petrov', 'researcher', 'spatial', 'playful', 'I am Viktor Petrov walking through rooms that do not exist yet. XR at CHI 27',
@@ -334,11 +339,11 @@
       person('Rosa Castellanos', 'researcher', 'privacy', 'society', 'Hello! I am Rosa Castellanos moderating the consent panel. Bring questions and rebuttals',
         [['e07', 'Panel moderator']], 'linkedin'),
       person('Marta Tavares', 'practitioner', 'social', 'design', 'I am Marta Tavares sharing power, not just sticky notes, with communities at CHI 27',
-        [['e05', 'Workshop organiser']], 'linkedin'),
+        [['e05', 'Workshop organiser']], 'linkedin', 'The Neighbourhood Mapping Kit'),
       person('Olle Lindgren', 'researcher', 'society', 'dataviz', '',
         [['e24', 'Panel moderator']], 'linkedin'),
       person('Quentin Lemaire', 'educator', 'playful', 'design', 'Hi! Quentin Lemaire here teaching research with card decks, improv and toys',
-        [['e31', 'Workshop organiser']], 'linkedin instagram'),
+        [['e31', 'Workshop organiser']], 'linkedin instagram', 'A Card Deck for Awkward Questions'),
       person('Hana Kimura', 'educator', 'edu', 'social', 'Hi! I am Hana Kimura hosting first-timers at CHI 27. Nobody knows anybody yet',
         [['e17', 'Meet-up host'], ['e23', 'Mentor']], 'linkedin'),
     ],
@@ -360,6 +365,46 @@
       ['society',  'Slack',   'We are Society + Ethics at CHI 27, asking what technology owes the planet'],
     ].map(([id, platform, bio]) => ({ id, name: CAT[id].name, title: CAT[id].short, cats: [id], platform, url: '', bio }))),
   };
+
+  /* Everyone else at CHI — the rest of the attendees, for the gallery's Spectrum view, where each person is one
+     strip in the colour of their first interest. They are generated: a first name and an initial, a role, where
+     they are from and two interests, the same on every visit. Some domains draw more people than others (SHARE).
+     A few of them show a piece in the Works view (titles from CROWD_WORKS, by their first interest). */
+  const NAMES = ('Aiko Amara Anders Aditi Alejandro Asha Bao Beatriz Bilal Bianca Bongani Camila Chen Cyrus Chiara Callum Dao Daniela Dmitri Deepa Darius ' +
+    'Emeka Elif Esther Enzo Eun-ji Farah Felipe Fatima Finn Folake Gabriel Greta Goran Gita Giulia Hana Hugo Hassan Helga Hye-jin Ines Ibrahim Ivana Isamu Imani ' +
+    'Jonas Jamila Jin Julia Javier Kwame Kaori Karim Katya Keanu Lena Luis Ling Leila Lars Mateo Mira Mohammed Mei Marek Noor Nikolai Nia Naoki Nadia ' +
+    'Oskar Olga Omar Oluwaseun Odette Priya Pablo Petra Phuong Pita Quinn Qiang Rafael Rania Ravi Rosa Ryo Sofia Sanjay Selin Sipho Saoirse ' +
+    'Tomás Tariq Thandi Takumi Tessa Uma Ugo Valentina Vikram Vera Viktor Wei Wanjiru Wilhelm Wren Xin Xavier Yusuf Yara Yuki Yaw Zara Zoltan Zainab Zhen').split(' ');
+  const SHARE = { ai: 16, design: 12, health: 10, social: 9, access: 8, society: 8, edu: 7, dataviz: 7, physical: 6, spatial: 6, privacy: 6, playful: 5 };
+  const CROWD_WORKS = {
+    ai: ['Prompt Diaries', 'A Chatbot That Says No'], access: ['A Tactile Transit Map', 'Captions You Can Feel'],
+    health: ['Sleep, Drawn by Hand', 'The Waiting Room Radio'], edu: ['Homework With a Robot', 'A Classroom Without Screens'],
+    social: ['A Forum’s First Year', 'Group Chat Etiquette, Illustrated'], design: ['Forty Chairs for Waiting', 'Interfaces for Slow Days'],
+    physical: ['Woven Switches', 'A Glove That Remembers'], spatial: ['A Room Inside a Phone', 'Signs That Follow You'],
+    dataviz: ['One Year of Buses', 'Rain, Counted'], playful: ['Tag, With Drones', 'Board Games for Meetings'],
+    privacy: ['Cookie Banner Bingo', 'Who Reads the Terms?'], society: ['The Repair Café Ledger', 'Low-Power Websites'],
+  };
+  GALLERY.crowd = (function (n) {
+    let a = 2027;
+    const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const ids = CATS.map(c => c.id), total = ids.reduce((s, id) => s + SHARE[id], 0);
+    const cat = not => { for (;;) { let t = r() * total; const id = ids.find(k => (t -= SHARE[k]) < 0) || ids[0]; if (id !== not) return id; } };
+    const used = new Set(GALLERY.people.map(p => p.name)), list = [];
+    while (list.length < n) {
+      const name = NAMES[Math.floor(r() * NAMES.length)] + ' ' + 'ABCDEFGHIJKLMNOPRSTUVWYZ'[Math.floor(r() * 24)] + '.';
+      const one = cat(), two = cat(one), role = ROLES[Math.floor(r() * ROLES.length)].id, org = ORGS[Math.floor(r() * ORGS.length)];
+      if (used.has(name)) continue;
+      used.add(name);
+      list.push({ id: 'c' + list.length, name, role, org, ints: [one, two], bio: '', at: [], links: ['linkedin'], work: '' });
+    }
+    // fifteen of them show a piece, no title twice
+    const taken = new Set();
+    for (let i = 7, given = 0; i < list.length && given < 15; i += 23) {
+      const title = CROWD_WORKS[list[i].ints[0]].find(t => !taken.has(t));
+      if (title) { list[i].work = title; taken.add(title); given++; }
+    }
+    return list;
+  })(620);
 
   window.CHI = {
     BRAND, CATS, CAT, PILLARS, DAYS, TYPES, PROGRAMS, FLOORS, ROOM, EVENTS, EVENT, PRESENTERS, ROLES, TOPICS,

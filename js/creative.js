@@ -19,7 +19,8 @@
   const FX = window.FX;
 
   const BIO_WORDS = 20;   // word cap for the bio sentence
-  const MAX_IMAGES = 3;
+  const MAX_IMAGES = 3;   // work samples (creative.images); the first is the person's main work in the gallery
+  const MAX_PERSONAL = 2; // interest images (creative.personal)
   const FONT = '"Roboto Condensed", Roboto, system-ui, sans-serif';
   const ASC = 0.928, CAP = 0.711, XH = 0.528; // Roboto Condensed metrics, in em (line-height 1.172)
   const SP = 0.24;        // space between words
@@ -36,7 +37,6 @@
     block:   { w: [2.6, 3.3], h: 1.4,  b: 0.1 },   // interest colour block with its icon
     stack:   { w: [2.1, 2.5], h: 1.5,  b: 0.28 },  // three stepped outlines
     pair:    { w: [1.92, 1.92], h: 0.92, b: 0.02 }, // outlined square + circle
-    glitch:  { w: [2.3, 3.0], h: 1.05, b: 0.3 },   // striped swatch in the interest colours
     photo:   { w: [1.6, 2.0], h: 1.36, b: 0.06 },  // an uploaded image
     checker: { w: [1.7, 2.5], h: 0.86, b: 0.04 },
     wire:    { w: [2.2, 2.9], h: 1.15, b: 0.12 },  // wireframe box
@@ -132,8 +132,7 @@
     const d = INLINE[type];
     const g = Object.assign({ k: 'g', type, w: between(R, d.w[0], d.w[1]), h: d.h, b: d.b }, extra);
     if (type === 'scrawl') g.d = scribble(R, false);
-    if (type === 'dots' || type === 'glitch') g.id = g.id || pick(R, ints).id;
-    if (type === 'glitch') g.id2 = ints[(ints.findIndex(x => x.id === g.id) + 1) % ints.length].id;
+    if (type === 'dots') g.id = g.id || pick(R, ints).id;
     if (type === 'block') g.side = R() < 0.7 ? 'right' : 'left';
     if (type === 'bar') { const m = u.mix || [1 / 3, 1 / 3, 1 / 3], s = m[0] + m[1] + m[2] || 1; g.p = (m[1] * 0.5 + m[2]) / s; g.c = FX.mixColor(m); }
     return g;
@@ -340,7 +339,8 @@
     // every interest and every image is guaranteed a place; the brand bar always appears; the rest is chance.
     // Each interest's icon appears once: one of the first two as a big filled icon with an offset outline
     // (its box holds both), the other cut out of a colour block, any further ones as dot matrices.
-    const images = (cr.images || []).filter(okImage).slice(0, MAX_IMAGES);
+    // work samples first, then interest images: the first picture of all is the big one
+    const images = (cr.images || []).filter(okImage).slice(0, MAX_IMAGES).concat((cr.personal || []).filter(okImage).slice(0, MAX_PERSONAL));
     // (a group's badge always leads with its own icon as the big one: creative.lead = 'icon')
     const flip = R() < 0.5, bigFirst = cr.lead === 'icon' || !flip, deck = [], bigs = [];
     ints.forEach((x, i) => {
@@ -353,7 +353,7 @@
     });
     deck.push(inline('bar', R, ints, u, { must: true }));
     shuffle(deck, R);
-    shuffle(['stack', 'pair', 'glitch', 'checker', 'wire', 'scrawl'], R).forEach(t => deck.push(inline(t, R, ints, u)));
+    shuffle(['stack', 'pair', 'checker', 'wire', 'scrawl'], R).forEach(t => deck.push(inline(t, R, ints, u)));
 
     const rows = buildRows(units, Wmax, deck, R);
     // the brand squares ride on "CHI"
@@ -408,15 +408,13 @@
         inner = `<svg viewBox="0 0 ${n} ${n}" aria-hidden="true">${c}</svg>`;
         break;
       }
-      case 'glitch': st.push(`--c:${CAT[b.id].color}`, `--c2:${CAT[b.id2].color}`); break;
     }
     return `<span class="cb__g g-${b.type}" style="${st.join(';')}">${inner}</span>`;
   }
 
-  /** Lay the collage out inside `el` (a badge face). Returns false if the element has no size yet. */
-  function render(el, u, ints) {
-    const cw = el.clientWidth, ch = el.clientHeight;
-    if (!(cw > 40 && ch > 40)) return false;
+  // The arrangement for a card cw × ch pixels: which composition, at what type size (s), and where it sits.
+  function fit(cw, ch, u, ints) {
+    if (!(cw > 40 && ch > 40)) return null;
     const seed = (u.creative && u.creative.seed) || 1;
     // The cluster may use this much of the card; the base type never grows past `cap`.
     const maxW = cw * 0.86, maxH = ch * 0.72, cap = cw * 0.098;
@@ -430,9 +428,126 @@
       if (s >= cap) break;
     }
     const s = Math.max(7, Math.min(best.s, cap)), c = best.c;
-    const ox = (cw - c.W * s) / 2, oy = (ch - c.H * s) / 2; // centred in the middle of the card
-    el.style.setProperty('--s', s.toFixed(2) + 'px');
-    el.innerHTML = c.boxes.map(b => draw(b, s, ox, oy)).join('');
+    return { s, c, ox: (cw - c.W * s) / 2, oy: (ch - c.H * s) / 2 }; // centred in the middle of the card
+  }
+
+  /** Lay the collage out inside `el` (a badge face). Returns false if the element has no size yet. */
+  function render(el, u, ints) {
+    const L = fit(el.clientWidth, el.clientHeight, u, ints);
+    if (!L) return false;
+    el.style.setProperty('--s', L.s.toFixed(2) + 'px');
+    el.innerHTML = L.c.boxes.map(b => draw(b, L.s, L.ox, L.oy)).join('');
+    return true;
+  }
+
+  /* ---------- 6. the same collage on a canvas ----------
+     For the badge images people download (share.js). It follows draw() and the .cb rules in styles.css piece
+     by piece, so the picture matches the badge on screen; a change to one needs the same change in the other. */
+  const BRAND = window.CHI.BRAND;
+  const WIRE = 'M0 10H78V40H0ZM22 0H100V30H22ZM0 10 22 0M78 10 100 0M78 40 100 30M0 40 22 30M0 10 78 40';
+  const pics = {};
+  /** A picture from its address (a data: URL); null if it cannot be read. */
+  function image(src) {
+    return pics[src] || (pics[src] = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }));
+  }
+  /** An interest icon as a picture: filled, or outlined when `line` (the line's width, in the icon's own units) is given.
+      Gives { im, pad }: an outlined icon's line reaches `pad` (a share of the icon's width) past its box on every side. */
+  function iconImage(id, color, line) {
+    const i = ICONS[id], vb = i.vb.split(' ').map(Number), pad = line || 0;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${vb[2] + 2 * pad} ${vb[3] + 2 * pad}" width="${Math.round((vb[2] + 2 * pad) * 4)}" height="${Math.round((vb[3] + 2 * pad) * 4)}" `
+      + `${line ? `fill="none" stroke="${color}" stroke-width="${line.toFixed(2)}"` : `fill="${color}"`}${i.even ? ' fill-rule="evenodd"' : ''}>${i.body}</svg>`;
+    return image('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)).then(im => ({ im, pad: pad / vb[2] }));
+  }
+  function stamp(ctx, b, got, s, ox, oy, hair) {
+    if (b.kind === 'w') {
+      ctx.font = `${b.st === 'it' ? 'italic ' : ''}${b.st === 'b' ? 700 : 400} ${(b.z * s).toFixed(2)}px ${FONT}`;
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillText(b.text, ox + b.x * s, oy + b.base * s);
+      return;
+    }
+    const X = ox + b.x * s, Y = oy + b.y * s, W = b.w * s, H = b.h * s, col = b.id ? CAT[b.id].color : '#fff';
+    ctx.save();
+    if (b.rot) { ctx.translate(X + W / 2, Y + H / 2); ctx.rotate(b.rot * Math.PI / 180); ctx.translate(-X - W / 2, -Y - H / 2); }
+    ctx.lineWidth = hair; ctx.strokeStyle = '#fff'; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    // a line drawn in a 100 × 40 box, stretched to the piece; its thickness does not stretch
+    const line = d => { const p = new Path2D(); p.addPath(new Path2D(d), new DOMMatrix([W / 100, 0, 0, H / 40, X, Y])); ctx.stroke(p); };
+    switch (b.type) {
+      case 'block': {
+        ctx.fillStyle = col; ctx.fillRect(X, Y, W, H);
+        const k = H * 0.68;
+        if (got && got.im) ctx.drawImage(got.im, b.side === 'left' ? X + W * 0.09 : X + W * 0.91 - k, Y + H * 0.16, k, k);
+        break;
+      }
+      case 'icon': {
+        const k = W * 0.9091, [f, o] = got || [];
+        if (o && o.im) { const e = k * o.pad; ctx.drawImage(o.im, X - e, Y + H - k - e, k + 2 * e, k + 2 * e); }
+        if (f && f.im) ctx.drawImage(f.im, X + W - k, Y, k, k);
+        break;
+      }
+      case 'photo': {
+        ctx.fillStyle = '#333'; ctx.fillRect(X, Y, W, H);
+        if (got) { const k = Math.max(W / got.width, H / got.height), w = W / k, h = H / k; ctx.drawImage(got, (got.width - w) / 2, (got.height - h) / 2, w, h, X, Y, W, H); }
+        break;
+      }
+      case 'stack': [[0, 0.28], [0.14, 0.14], [0.28, 0]].forEach(([dx, dy]) => ctx.strokeRect(X + W * dx + hair / 2, Y + H * dy + hair / 2, W * 0.72 - hair, H * 0.72 - hair)); break;
+      case 'pair': {
+        const w = W * 0.48;
+        ctx.strokeRect(X + hair / 2, Y + hair / 2, w - hair, H - hair);
+        ctx.beginPath(); ctx.ellipse(X + W - w / 2, Y + H / 2, (w - hair) / 2, (H - hair) / 2, 0, 0, 6.2832); ctx.stroke();
+        break;
+      }
+      case 'rgb': [BRAND.g, BRAND.r, BRAND.b].forEach((c, i) => { const y0 = Math.round(Y + H * i / 3), y1 = Math.round(Y + H * (i + 1) / 3); ctx.fillStyle = c; ctx.fillRect(X, y0, W, y1 - y0); }); break;
+      case 'bar': {
+        const g = ctx.createLinearGradient(X, 0, X + W, 0);
+        g.addColorStop(0, BRAND.g); g.addColorStop(0.5, BRAND.r); g.addColorStop(1, BRAND.b);
+        ctx.fillStyle = g; ctx.fillRect(X, Y, W, H);
+        const cx = X + Math.min(W - 0.37 * s, Math.max(0.37 * s, b.p * W)), cy = Y + H / 2 + 0.3 * s;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 0.37 * s, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(cx, cy, 0.31 * s, 0, 6.2832); ctx.fill();
+        break;
+      }
+      case 'swoosh': ctx.lineWidth = 0.13 * s; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; line(b.d); break;
+      case 'scrawl': line(b.d); break;
+      case 'wire': line(WIRE); break;
+      case 'checker': {
+        const q = 0.18 * s;
+        ctx.beginPath(); ctx.rect(X, Y, W, H); ctx.clip();
+        ctx.fillStyle = '#fff'; ctx.fillRect(X, Y, W, H);
+        ctx.fillStyle = '#c4c4c4';
+        for (let j = 0; j * q < H; j++) for (let i = 0; i * q < W; i++) if ((i + j) % 2 === 0) ctx.fillRect(X + i * q, Y + j * q, q, q);
+        break;
+      }
+      case 'dots': {
+        const N = 9, grid = FX.grid(b.id, N), k = W / N;
+        ctx.fillStyle = col;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = grid[y * N + x]; if (v > 0.35) { ctx.beginPath(); ctx.arc(X + (x + 0.5) * k, Y + (y + 0.5) * k, (0.2 + 0.28 * v) * k, 0, 6.2832); ctx.fill(); } }
+        break;
+      }
+    }
+    ctx.restore();
+  }
+  /** Draw the collage for a card cw × ch whose top left corner is at (x0, y0). The card's own ground is the caller's. */
+  async function paint(ctx, x0, y0, cw, ch, u, ints) {
+    await Promise.all([ready, FX.ready]);
+    const L = fit(cw, ch, u, ints);
+    if (!L) return false;
+    const { s, c, ox, oy } = L, hair = Math.max(1, cw / 350);
+    // pictures first: icons and photos have to be loaded before anything is drawn
+    const got = [];
+    await Promise.all(c.boxes.map((b, k) => {
+      const col = b.id && CAT[b.id].color;
+      const p = b.type === 'block' ? iconImage(b.id, '#000')
+        : b.type === 'icon' ? Promise.all([iconImage(b.id, col), iconImage(b.id, col, hair * 250 / (b.w * s * 0.9091))])
+        : b.type === 'photo' ? image(b.src) : null;
+      return p && p.then(v => { got[k] = v; });
+    }));
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x0, y0, cw, ch); ctx.clip();
+    ctx.translate(x0, y0);
+    // back to front, as on the badge: graphics, then the brand bar and the flourish, then the words
+    const layer = b => (b.kind === 'w' ? 3 : b.type === 'bar' || b.type === 'swoosh' ? 2 : 1);
+    c.boxes.map((b, k) => [b, k]).sort((p, q) => layer(p[0]) - layer(q[0])).forEach(([b, k]) => stamp(ctx, b, got[k], s, ox, oy, hair));
+    ctx.restore();
     return true;
   }
 
@@ -440,5 +555,5 @@
     ? Promise.all(['400 40px "Roboto Condensed"', 'italic 400 40px "Roboto Condensed"', '700 40px "Roboto Condensed"'].map(f => document.fonts.load(f))).then(() => { for (const k in wcache) delete wcache[k]; }).catch(() => {})
     : Promise.resolve();
 
-  window.Creative = { render, bioText, defaultBio, bioWords, okImage, ready, BIO_WORDS, MAX_IMAGES };
+  window.Creative = { render, paint, image, iconImage, bioText, defaultBio, bioWords, okImage, ready, BIO_WORDS, MAX_IMAGES, MAX_PERSONAL };
 })();

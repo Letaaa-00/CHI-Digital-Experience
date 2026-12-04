@@ -41,6 +41,8 @@ a { color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 [hidden] { display: none !important; }
+/* running text: no single word left on a last line, where the browser can arrange it (tidy.js sees to it everywhere) */
+p, li, dd, figcaption { text-wrap: pretty; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 ::selection { background: var(--g); color: #000; }
 
@@ -228,7 +230,7 @@ ul, ol { list-style: none; }
 .sheet__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .66); opacity: 0; transition: opacity .3s; }
 .sheet__panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; display: flex; flex-direction: column; overflow: hidden; background: #161616; border-top: 1px solid var(--line-2); transform: translateY(102%); transition: transform .42s var(--ease); }
 /* only the body scrolls, so the grip and close button never move (and iOS bounce stays inside the body) */
-.sheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--pad) calc(26px + var(--safe-b)); }
+.sheet__body { --sx: var(--pad); --sb: calc(26px + var(--safe-b)); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 var(--sx) var(--sb); }
 /* the top strip holds the grip and the close button and never scrolls, so nothing passes under the close button */
 .sheet__grip { position: relative; flex: none; height: 56px; touch-action: none; cursor: grab; }
 .sheet__panel:has(.tpick) .sheet__grip { height: 32px; } /* no close button there */
@@ -251,7 +253,6 @@ ul, ol { list-style: none; }
 .add.add--hi.is-on { background: var(--g); border-color: var(--g); }
 .add.add--hi:hover:not(.is-on) { background: #e6e6e6; }
 .evd__head .add--locked { width: 48px; height: 48px; }
-.evd__n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 11px; background: var(--c); color: #000; font-size: var(--fs-xs); font-weight: 700; }
 /* the presenters, on the sheet's second screen */
 .sheet__body.from-right > * { animation: slideR .35s var(--ease) both; }
 .sheet__body.from-left > * { animation: slideL .35s var(--ease) both; }
@@ -292,7 +293,6 @@ ul, ol { list-style: none; }
 .menu.is-on .menu__nav a, .menu.is-on .menu__foot { opacity: 1; transform: none; }
 .menu__nav b { font-size: clamp(30px, min(11.5vw, 6.6vh), 48px); font-size: clamp(30px, min(11.5vw, 6.6dvh), 48px); font-weight: 900; letter-spacing: -.035em; line-height: 1.08; flex: 1; transition: transform .3s var(--ease); }
 .menu__nav a:hover b { transform: translateX(8px); }
-.menu__nav .lbl { color: var(--muted); width: 22px; }
 .menu__nav a.is-cur b { -webkit-text-stroke: 3px #fff; color: var(--bg); paint-order: stroke fill; }
 .menu__nav em { font: 500 var(--fs-xs)/22px var(--sans); min-width: 22px; height: 22px; text-align: center; background: var(--g); color: #000; align-self: center; }
 .menu__foot { padding: 20px var(--pad) calc(24px + var(--safe-b)); display: grid; gap: 12px; font-size: var(--fs-sm); color: var(--text-2); opacity: 0; transform: translateY(18px); transition: opacity .4s, transform .55s var(--ease); transition-delay: 400ms; }
@@ -471,9 +471,6 @@ ul, ol { list-style: none; }
 .badge__ico .ico { display: block; width: 100%; height: 100%; }
 .badge h3 { margin-top: auto; padding-top: 4cqw; font-size: clamp(30px, 11cqw, 66px); font-weight: 500; line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; }
 .badge__sub { font-size: clamp(12px, 3cqw, 17px); margin-top: 2.4cqw; color: #fff; overflow-wrap: anywhere; }
-.badge__edit { position: absolute; right: 3.4cqw; bottom: 3.4cqw; z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(30, 30, 30, .92); color: #fff; display: grid; place-items: center; transition: border-color .2s, background .2s, color .2s, transform .3s var(--spring); }
-.badge__edit:hover { border-color: #fff; background: #fff; color: #000; transform: rotate(-10deg); }
-.badge__edit .g { width: 17px; height: 17px; }
 
 /* Creative badge — every piece is placed by creative.js (absolute, in px); --s is the base type size */
 .cb { position: absolute; inset: 0; overflow: hidden; font: 400 var(--s, 30px)/1.172 'Roboto Condensed', var(--sans); color: #fff; transition: opacity .16s; }
@@ -506,7 +503,6 @@ ul, ol { list-style: none; }
 .g-scrawl path, .g-wire path { fill: none; stroke: #fff; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .g-checker { background: conic-gradient(#fff 25%, #c4c4c4 0 50%, #fff 0 75%, #c4c4c4 0) 0 0 / .36em .36em; }
 .g-dots svg { fill: var(--c); }
-.g-glitch { background: repeating-linear-gradient(104deg, var(--c) 0 9%, var(--c2) 9% 15%, #fff 15% 16.5%, var(--c2) 16.5% 22%, #000 22% 24%, var(--c) 24% 31%); }
 
 /* First-visit tour of the dashboard: the page dims except for one framed part, and a panel explains it.
    The frame is .tour__hole (its shadow is the dimming); app.js moves it, and sets the panel down a moment
@@ -514,7 +510,7 @@ ul, ol { list-style: none; }
    app.js reads to keep the panel above it. */
 .tour { position: absolute; inset: 0; z-index: 90; overflow: hidden; padding-bottom: var(--safe-b); opacity: 0; transition: opacity .3s; touch-action: none; }
 .tour.is-on { opacity: 1; }
-/* the tour steps aside while the editor drawer it opened is up; the drawer's close button pulses like the pencil did */
+/* the tour steps aside while the editor drawer it opened is up; the drawer's close button pulses as Edit Profile did */
 .tour.is-on.is-aside { opacity: 0; pointer-events: none; }
 .sheet__x.is-hint { border-color: #fff; animation: hint 1.4s ease-out infinite; }
 .tour__hole { position: absolute; left: 0; top: 0; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .8); outline: 2px solid #fff; pointer-events: none; }
@@ -536,14 +532,17 @@ ul, ol { list-style: none; }
   .app > .bar { transition: opacity .25s; }
   .app.is-touring > .bar { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 }
-/* during the tour the pencil on the creative side pulses, so the eye lands on it */
-.badge__edit.is-hint { border-color: #fff; animation: hint 1.4s ease-out infinite; }
+/* during the tour the Edit Profile button pulses, so the eye lands on it */
+#dash-edit.is-hint { border-color: #fff; animation: hint 1.4s ease-out infinite; }
 @keyframes hint { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); } to { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); } }
 
-/* creative badge editor (in the sheet) */
-.cbe { display: grid; gap: 18px; }
-.cbe h2 { font-size: var(--fs-2xl); font-weight: 900; letter-spacing: -.025em; line-height: 1.1; padding-right: 44px; }
+/* Edit Profile (in the sheet). From the top: who you are, your sentence, your links, the creative badge they make,
+   your pictures, and how the Community Gallery will show you. Done stays in reach at the foot of the sheet. */
+.cbe { display: flex; flex-direction: column; gap: 18px; margin-bottom: calc(var(--sb) * -1); }
+.cbe h2, .share h2 { font-size: var(--fs-2xl); font-weight: 900; letter-spacing: -.025em; line-height: 1.1; padding-right: 44px; }
+.cbe__hr { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--line); }
 .cbe__preview { position: relative; width: min(52%, 210px); aspect-ratio: .73; margin: 0 auto; background: var(--surface); }
+.cbe__shuffle { justify-self: center; margin-top: 4px; }
 .cbe__field { display: grid; gap: 8px; }
 .cbe__field .lbl { display: flex; justify-content: space-between; gap: 12px; color: var(--text-2); }
 .cbe__field em { flex: none; font-style: normal; color: var(--muted); }
@@ -551,19 +550,71 @@ ul, ol { list-style: none; }
 .cbe__field textarea { display: block; width: 100%; min-height: 92px; resize: none; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; padding: 12px 14px; font: 400 var(--fs-lg)/1.4 var(--sans); color: #fff; outline: none; transition: border-color .2s; }
 .cbe__field textarea::placeholder { color: #5a5a5a; }
 .cbe__field textarea:focus { border-color: #fff; }
-.cbe__reset { justify-self: start; margin-top: -8px; }
-.cbe__imgs { display: flex; gap: 10px; padding-top: 4px; }
-.cbe__thumb, .cbe__add { position: relative; flex: none; width: 60px; height: 60px; }
+.cbe__in { display: block; width: 100%; height: 48px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; font-size: var(--fs-md); color: #fff; outline: none; transition: border-color .2s; }
+.cbe__in::placeholder { color: #6e6e6e; }
+.cbe__in:focus { border-color: #fff; }
+.cbe__in[aria-invalid="true"] { border-color: var(--warn); }
+.cbe__roles { display: flex; flex-wrap: wrap; gap: 8px; }
+.cbe__reset { align-self: flex-start; margin-top: -8px; }
+/* the two rows of pictures: work samples (the first is the main work) and interest images */
+.cbe__imgs { display: flex; gap: 12px; padding-top: 6px; }
+.cbe__thumb, .cbe__add { position: relative; flex: none; width: 64px; height: 64px; }
 .cbe__thumb { background: #333 center / cover no-repeat; }
-.cbe__thumb button { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
-.cbe__thumb button::before { content: ''; position: absolute; inset: -10px; }
-.cbe__thumb .g { width: 12px; height: 12px; }
+.cbe__thumb.is-main { box-shadow: 0 0 0 2px #161616, 0 0 0 4px #fff; }
+.cbe__thumb .cbe__main { position: absolute; left: 0; bottom: 0; padding: 3px 5px 2px; background: #fff; color: #000; font: 500 var(--fs-xs)/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.cbe__pick { position: absolute; inset: 0; }
+.cbe__rm { position: absolute; top: -8px; right: -8px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; }
+.cbe__rm::before { content: ''; position: absolute; inset: -8px; }
+.cbe__rm .g { width: 12px; height: 12px; }
 .cbe__add { border: 1px dashed var(--line-2); display: grid; place-items: center; color: var(--text-2); transition: border-color .2s, color .2s; }
 .cbe__add:hover { border-color: #fff; color: #fff; }
-.cbe__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cbe__note { font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
+/* your main work, as the Community Gallery shows it: it arrives when the first work sample does */
+.cbe__cover.is-new { animation: rise .7s var(--ease) both; }
+.cbe__tile { display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); }
+.cbe__tile .wtile { width: min(58%, 210px); }
+/* (a sticky edge is measured inside the sheet's own padding, hence the offset that takes it to the very bottom) */
+.cbe__foot { position: sticky; bottom: calc(var(--sb) * -1); z-index: 5; margin: 2px calc(var(--sx) * -1) 0; padding: 12px var(--sx) calc(14px + var(--safe-b)); background: #161616; border-top: 1px solid var(--line); }
+.cbe__foot .btn { width: 100%; }
+.sheet__body:has(.cbe__foot) { scroll-padding-bottom: 100px; } /* what is brought into view stops above Done */
+
+/* The share screen (share.js), where Done leads: both badges as pictures to swipe between, a ground for the
+   picture, Download and Share, and the profile they point to. */
+.share { display: flex; flex-direction: column; gap: 16px; }
+.share__lede { margin-top: -8px; color: var(--text-2); }
+/* the two pictures: the chosen one in the middle, the other showing at the edge */
+.share__rail { --cw: min(58vw, 236px); display: flex; gap: 14px; margin: 2px calc(var(--sx) * -1) 0; padding: 4px calc(50% + var(--sx) - var(--cw) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.share__rail::-webkit-scrollbar { display: none; }
+.share__card { flex: none; width: var(--cw); aspect-ratio: 4 / 5; scroll-snap-align: center; background: var(--surface); box-shadow: 0 0 0 1px var(--line-2); opacity: .38; transform: scale(.93); transition: opacity .3s, transform .4s var(--ease); }
+.share__card.is-on { opacity: 1; transform: none; }
+.share__card canvas { display: block; width: 100%; height: 100%; }
+.share__seg { align-self: center; }
+.share[data-kind="creative"] .share__seg i { transform: translateX(100%); }
+.share__grounds { display: flex; justify-content: center; gap: 14px; }
+.share__sw { position: relative; width: 30px; height: 30px; background: var(--c); box-shadow: inset 0 0 0 1px var(--line-2); transition: transform .25s var(--spring); }
+.share__sw::before { content: ''; position: absolute; inset: -7px; }
+.share__sw.is-on { box-shadow: 0 0 0 2px #161616, 0 0 0 4px #fff; transform: scale(.9); }
+.share__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share__acts.is-one { grid-template-columns: 1fr; }
+.share__acts .btn { padding: 0 16px; }
+.share__h { margin-top: 10px; color: var(--muted); }
+.share__me { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: -6px; padding: 12px 14px 12px 12px; background: var(--surface); border-left: 3px solid var(--c); text-decoration: none; transition: background .2s; }
+.share__me:hover { background: var(--surface-2); }
+.share__thumb { width: 64px; height: 64px; background: #333 center / cover no-repeat; }
+.share__thumb--ico { padding: 12px; background: var(--bg); color: var(--c); }
+.share__who { display: grid; gap: 2px; min-width: 0; }
+.share__who b { font-size: var(--fs-md); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.share__who span { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+.share__who .share__bio { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); }
+.share__go { display: grid; }
+.share__note { margin-top: -6px; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
+.share__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.share__foot .btn--text { padding: 0 4px; }
 .dash__mix { padding: 16px var(--pad) 0; }
-.dash__ticket { padding: 16px var(--pad) 0; }
-.dash__ticket .btn { width: 100%; }
+.dash__edit { padding: 18px var(--pad) 0; }
+.dash__edit .btn, .dash__ticket .btn { width: 100%; }
+.dash__edit .g { width: 18px; height: 18px; }
+.dash__ticket { padding: 10px var(--pad) 0; }
 .dash__ticket .g { width: 22px; height: 22px; }
 .dash__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px var(--pad) 0; align-items: center; justify-content: center; }
 /* the ticket: a big, plain, high-contrast code for door scanners */
@@ -951,7 +1002,7 @@ ul, ol { list-style: none; }
   /* the event sheet becomes a side drawer */
   .sheet__panel { left: auto; top: 0; width: 480px; max-height: none; border-top: 0; border-left: 1px solid var(--line-2); transform: translateX(102%); }
   .sheet__panel { padding-top: 72px; } /* the close button's strip, above the part that scrolls */
-  .sheet__body { padding: 0 32px 32px; }
+  .sheet__body { --sx: 32px; --sb: 32px; }
   .sheet__grip { display: none; }
   .sheet__x { top: 18px; right: 22px; }
 
@@ -985,7 +1036,7 @@ ul, ol { list-style: none; }
 
   /* dashboard */
   .dash__side .badge { max-width: 420px; }
-  .dash__mix, .dash__actions, .dash__ticket { max-width: calc(420px + var(--pad) * 2); }
+  .dash__mix, .dash__actions, .dash__edit, .dash__ticket { max-width: calc(420px + var(--pad) * 2); }
   #dash-pres { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; padding: 0 var(--pad); align-items: start; }
   #dash-pres > * { margin: 0; }
   .recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); overflow: visible; }
@@ -1067,7 +1118,7 @@ ul, ol { list-style: none; }
   .dash > * { --pad: 0px; }
   .dash__side { position: sticky; top: 68px; max-height: calc(100dvh - 68px); overflow-y: auto; scrollbar-width: none; padding-bottom: 24px; }
   .dash__side::-webkit-scrollbar { display: none; }
-  .dash__side .badge, .dash__mix, .dash__actions, .dash__ticket { max-width: none; }
+  .dash__side .badge, .dash__mix, .dash__actions, .dash__edit, .dash__ticket { max-width: none; }
   .dash__main .sec-h:first-child { padding-top: 26px; }
   .dash__end { grid-column: 1 / -1; }
 
@@ -1133,21 +1184,121 @@ ul, ol { list-style: none; }
 }
 
 /* ======================================================================
-   Community Gallery (gallery.js): two views, People and Groups, and a page for each person and group.
-   Every card and page is built around a creative badge (.cb, set by creative.js), so the boxes that
-   hold one keep the badge's proportions, .73 wide to 1 tall.
+   Community Gallery (gallery.js): two views (People, Groups) and a page for each person and group.
+   People runs on a slider, from everyone as strips of colour to the works alone; Groups, and the pages, are
+   built around a creative badge (.cb, set by creative.js), so the boxes that hold one keep the badge's
+   proportions, .73 wide to 1 tall.
    ====================================================================== */
 .gallery__head { display: grid; gap: 18px; justify-items: start; padding: 22px var(--pad) 0; }
 .gallery__lede { padding: 14px var(--pad) 0; max-width: calc(60ch + var(--pad) * 2); color: var(--text-2); }
-.gallery .fchips { padding-top: 16px; padding-bottom: 6px; }
-.gallery__count { padding: 8px var(--pad) 0; color: var(--muted); }
 /* the People / Groups switch: the map's 3D / 2D pill, set in the page rather than floating over it */
 .seg--inline { position: relative; top: auto; left: auto; z-index: auto; transform: none; }
 .seg a { position: relative; z-index: 1; display: grid; place-items: center; height: 40px; min-width: 104px; padding: 0 18px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-decoration: none; color: var(--text-2); transition: color .25s; }
 .seg a.is-on { color: #000; }
 .gallery[data-view="groups"] .seg i { transform: translateX(100%); }
 
-/* the grid of badges: two to a row on a phone, more as the screen widens */
+/* The line over the people: what is on show and how many, and the slider that opens the strips into works.
+   While the slider moves, the page is not to be re-anchored under the hand that is dragging it. */
+.gallery[data-view="people"] { overflow-anchor: none; }
+/* the count and the slider are set in from the page's edges by the segmented control's border and padding
+   (1 + 4px), so they line up with its white capsule: the − on the left, the + the same distance in on the right */
+.gbar { display: grid; gap: 10px; padding: 22px calc(var(--pad) + 5px) 0; }
+.gbar__n { color: #fff; }
+.gbar__n span { margin-left: .5em; color: var(--muted); }
+.gzoom { display: flex; align-items: center; gap: 12px; }
+.gzoom__b { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-2); border-radius: 50%; transition: border-color .2s, background .2s, color .2s, opacity .2s; }
+.gzoom__b .g { width: 16px; height: 16px; }
+.gzoom__b:disabled { opacity: .3; cursor: default; }
+.gzoom__b:active:not(:disabled) { background: #fff; border-color: #fff; color: #000; }
+@media (hover: hover) { .gzoom__b:hover:not(:disabled) { border-color: #fff; } }
+/* the slider between them: a thin line, white as far as it has been drawn out, and a round knob */
+.gzoom__r { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 40px; margin: 0; padding: 0; border: 0; background: none; cursor: grab; }
+.gzoom__r:active { cursor: grabbing; }
+.gzoom__r::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(#fff, #fff) 0 0 / calc(var(--v, 1) * 100%) 100% no-repeat var(--line-2); }
+.gzoom__r::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--bg); }
+.gzoom__r::-moz-range-track { height: 2px; background: var(--line-2); }
+.gzoom__r::-moz-range-progress { height: 2px; background: #fff; }
+.gzoom__r::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--bg); }
+.gzoom__r:focus-visible { outline: 0; }
+.gzoom__r:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px #fff; }
+.gzoom__r:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px #fff; }
+
+/* A work: a square, the picture set in it at its own proportions and size (--k is its share of the square).
+   Pointing at a work swaps the picture for its maker's name, with a plain fade and nothing that moves; a click
+   opens the maker's page. Edit Profile shows one the same way (.wtile--demo). */
+.wtile { position: relative; display: block; min-width: 0; aspect-ratio: 1; text-decoration: none; -webkit-touch-callout: none; }
+.wtile__in { position: absolute; inset: calc((1 - var(--k, .7)) * 50%); transition: opacity .2s; }
+/* the picture, as large as fits its box and in the middle of it: an uploaded image, or a drawn one (works.js) that
+   is told which of its sides is the longer */
+.art { display: block; }
+.wtile__in > .art { position: absolute; inset: 0; margin: auto; }
+img.art { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+svg.art--w { width: 100%; height: auto; }
+svg.art--h { width: auto; height: 100%; }
+.wtile__name { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 6px; text-align: center; font-size: var(--fs-sm); font-weight: 700; line-height: 1.2; letter-spacing: -.005em; color: #fff; overflow-wrap: anywhere; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.wtile__name .tag { margin: 0; }
+.wtile:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #fff; }
+.spec.is-works .wtile:focus-visible .wtile__in { opacity: .1; }
+.spec.is-works .wtile:focus-visible .wtile__name { opacity: 1; }
+@media (hover: hover) {
+  .wtile--demo:hover .wtile__in, .spec.is-works .wtile:hover .wtile__in { opacity: .1; }
+  .wtile--demo:hover .wtile__name, .spec.is-works .wtile:hover .wtile__name { opacity: 1; }
+}
+/* the empty square of someone who has not added a work yet */
+.wtile--add .wtile__in { display: grid; place-items: center; align-content: center; gap: 8px; border: 1px dashed var(--line-2); color: var(--text-2); }
+.wtile--add .lbl { padding: 0 6px; text-align: center; color: inherit; }
+.spec.is-works .wtile--add:hover .wtile__in, .spec.is-works .wtile--add:focus-visible .wtile__in { opacity: 1; border-color: #fff; color: #fff; }
+
+/* People, with the slider at its smallest: rows of strips, one per person. Each row hangs from a dotted line;
+   the name of the person pointed at stands above their strip, on a leader with a ring where it meets the line.
+   The key to the colours, and the line of help under the strips, fold away as the strips open (gallery.js). */
+.gfold { overflow: hidden; }
+.gfold__in { padding-bottom: 4px; }
+.gfold .gallery__lede { padding-top: 12px; }
+.gallery .fchips { padding-top: 14px; padding-bottom: 0; }
+.gallery .fchip em { margin-left: -2px; font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); transition: color .2s; }
+.gallery .fchip.is-on em { color: rgba(0, 0, 0, .62); }
+.spec { --rail: 26px; --bh: 58px; position: relative; margin: 0 var(--pad); padding-top: 42px; outline-offset: 6px; }
+.spec__row { position: relative; padding-top: var(--rail); }
+.spec__k { position: absolute; left: 0; top: 5px; color: var(--muted); transition: opacity .15s; }
+.spec__k.is-under { opacity: 0; }
+.spec__band { display: flex; gap: 2px; height: var(--bh); padding-top: 8px; border-top: 2px dotted var(--line-2); touch-action: pan-y; transform-origin: 50% 0; }
+.strip { flex: 1 1 0; min-width: 0; background: var(--c); transition: opacity .25s; -webkit-touch-callout: none; }
+.strip.is-brk { margin-left: calc(var(--sep, 10px) - 2px); }
+.strip.is-me { background: linear-gradient(#fff 0 4px, var(--bg) 4px 6px, var(--c) 6px); }
+.strip.is-on { margin-top: -8px; }
+.strip.is-off { opacity: .13; pointer-events: none; }
+/* once the slider leaves its smallest, each work stands in for its maker's strip; and the other strips stop
+   answering the pointer when little is left of them */
+.spec.is-open .strip.is-w { visibility: hidden; }
+.spec.is-far .spec__rows { pointer-events: none; }
+.spec__pin { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.spec__pin::before { content: ''; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: var(--bg); }
+.spec__pin::after { content: ''; position: absolute; left: -1px; top: -14px; height: 9px; border-left: 2px dotted #fff; }
+.spec__tip { position: absolute; left: 0; top: 0; z-index: 4; display: grid; gap: 3px; max-width: 100%; padding: 6px 10px 5px; background: var(--bg); text-decoration: none; white-space: nowrap; }
+.spec__tip b { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.spec__tip .tag { margin: 0; }
+.spec__tip .lbl { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.spec__tip .lbl i { flex: none; width: 8px; height: 8px; background: var(--c); }
+@media (hover: hover) { .spec__tip:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+.spec__hint { padding: 0 var(--pad); }
+.if-touch { display: none; }
+@media (hover: none) { .if-hover { display: none; } .if-touch { display: inline; } }
+
+/* The works, over the rows. gallery.js sets where each one is and how large: the box of its maker's strip with
+   the slider at its smallest, its square in the grid at its largest. In between it is a window on the picture,
+   which grows with it (--z), in front of the strip's colour, which goes (--tint). */
+.spec__tiles { position: absolute; inset: 0; pointer-events: none; }
+.spec__tiles .wtile { position: absolute; left: 0; top: 0; aspect-ratio: auto; overflow: hidden; pointer-events: auto; visibility: hidden; }
+.spec.is-open .spec__tiles .wtile { visibility: visible; }
+.spec__tiles .wtile.is-off { opacity: var(--offo, 1); }
+.wtile__tint { position: absolute; inset: 0; background: var(--c); opacity: var(--tint, 0); }
+.wtile.is-me .wtile__tint { background: linear-gradient(#fff 0 4px, var(--bg) 4px 6px, var(--c) 6px); }
+.spec__tiles .wtile__in { inset: auto; left: 50%; top: 50%; width: calc(var(--k, .7) * var(--cell, 100px)); height: calc(var(--k, .7) * var(--cell, 100px)); translate: -50% -50%; scale: var(--z, 1); opacity: var(--art, 1); transition: none; }
+.spec.is-works .spec__tiles .wtile__in { transition: opacity .2s; }
+.spec.is-works .spec__tiles .wtile--add .wtile__in { transition: border-color .2s, color .2s; }
+
+/* the grid of badges (Groups): two to a row on a phone, more as the screen widens */
 .ggrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; padding: 16px var(--pad) 0; }
 .ggrid > .empty { grid-column: 1 / -1; margin: 0; }
 .gcard { display: grid; align-content: start; gap: 4px; min-width: 0; text-decoration: none; }
@@ -1162,7 +1313,7 @@ ul, ol { list-style: none; }
 /* the one group for all of CHI is the large one: the full width of a phone, two by two on wider screens */
 .gcard--big { grid-column: 1 / -1; }
 
-/* a person or a group: the badge, then who they are */
+/* a person or a group: the badge, then who they are (.gpage__cols holds the two); the page's footer comes after */
 .gpage__badge { padding: 18px var(--pad) 0; }
 .gbadge { position: relative; max-width: 420px; margin: 0 auto; aspect-ratio: .73; background: var(--surface); overflow: hidden; animation: rise .6s var(--ease) both; }
 .gpage__body { display: grid; justify-items: start; padding: 24px var(--pad) 0; animation: rise .6s var(--ease) .08s both; }
@@ -1177,6 +1328,13 @@ ul, ol { list-style: none; }
 .gints a:hover { background: var(--c); border-color: var(--c); color: #000; }
 .gints a:hover .ico { color: #000; }
 .gpage__h { margin: 30px 0 10px; color: var(--muted); }
+/* their work: the main one at its own proportions, its title under it; your other work samples in a row */
+.gwork { display: grid; justify-items: start; gap: 10px; width: 100%; margin: 0; }
+.gwork__pic { position: relative; display: block; width: min(100%, calc(340px * var(--ar, 1))); aspect-ratio: var(--ar, 1); }
+.gwork__pic .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gwork__main { display: block; width: auto; height: auto; max-width: 100%; max-height: 400px; }
+.gwork__more { display: flex; gap: 10px; }
+.gwork__more img { display: block; width: 96px; height: 96px; object-fit: cover; background: var(--surface); }
 .gats { display: grid; gap: 8px; width: 100%; }
 .gat { position: relative; display: grid; gap: 4px; width: 100%; padding: 14px 52px 14px 16px; background: var(--surface); border-left: 3px solid var(--c); transition: background .2s; }
 .gat:hover { background: var(--surface-2); }
@@ -1191,28 +1349,29 @@ ul, ol { list-style: none; }
 .glinks + .hint { margin-top: 10px; }
 .gpage__edit { margin-top: 20px; }
 .gpage__edit .g { width: 18px; height: 18px; }
-/* the two link fields in the badge editor */
-.cbe__in { display: block; width: 100%; height: 48px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 0; font-size: var(--fs-md); color: #fff; outline: none; transition: border-color .2s; }
-.cbe__in::placeholder { color: #6e6e6e; }
-.cbe__in:focus { border-color: #fff; }
-.cbe__in[aria-invalid="true"] { border-color: var(--warn); }
 
 @media (min-width: 760px) {
   .gallery__head { grid-template-columns: 1fr auto; align-items: end; padding-top: 36px; }
+  .gbar { grid-template-columns: 1fr minmax(0, 340px); align-items: center; padding-top: 30px; }
+  .wtile__name { font-size: var(--fs-md); }
+  .gallery .fchips { flex-wrap: wrap; overflow: visible; }
+  .spec { --bh: 84px; }
   .ggrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 16px; padding-top: 22px; }
   /* its badge fills the two rows it spans, so it lines up with its neighbours */
   .gcard--big { grid-column: span 2; grid-row: span 2; grid-template-rows: minmax(0, 1fr) auto auto; }
   .gcard--big .gcard__badge { aspect-ratio: auto; height: 100%; }
-  .gpage { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 40px; align-items: start; padding: 0 var(--pad); }
-  .gpage > * { --pad: 0px; }
+  .gpage__cols { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 40px; align-items: start; padding: 0 var(--pad); }
+  .gpage__cols > * { --pad: 0px; }
   .gpage__badge { padding-top: 32px; }
   .gbadge { margin: 0; }
   .gpage__body { padding-top: 44px; }
-  .gpage > .foot { grid-column: 1 / -1; }
 }
 @media (min-width: 1100px) {
+  .spec { --bh: 104px; }
   .ggrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 36px 20px; }
-  .gpage { grid-template-columns: 400px minmax(0, 1fr); column-gap: 64px; }
+  .gpage__cols { grid-template-columns: 400px minmax(0, 1fr); column-gap: 64px; }
+  /* the badge stays in view while the page beside it scrolls, and stops where that page ends: the footer is
+     outside the two columns, so the badge never slides over it */
   .gpage__badge { position: sticky; top: var(--bar-h); }
   .gpage__body { max-width: 680px; padding-top: 56px; }
   .gpage h1 { font-size: clamp(48px, 4.4vw, 68px); }
