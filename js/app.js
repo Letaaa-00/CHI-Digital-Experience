@@ -178,7 +178,7 @@
   let sheetReturn = null;
   function openSheet(html) {
     sheetReturn = document.activeElement;
-    sheetEl.innerHTML = `<div class="sheet__scrim" data-act="close-sheet"></div><div class="sheet__panel" role="dialog" aria-modal="true"><div class="sheet__grip" aria-hidden="true"></div><button class="iconbtn sheet__x" data-act="close-sheet" aria-label="Close">${G.close}</button><div class="sheet__body">${html}</div></div>`;
+    sheetEl.innerHTML = `<div class="sheet__scrim" data-act="close-sheet" aria-hidden="true"></div><div class="sheet__panel" role="dialog" aria-modal="true"><div class="sheet__grip" aria-hidden="true"></div><button class="iconbtn sheet__x" data-act="close-sheet" aria-label="Close">${G.close}</button><div class="sheet__body">${html}</div></div>`;
     sheetEl.hidden = false;
     requestAnimationFrame(() => sheetEl.classList.add('is-on'));
     const x = $('.sheet__x', sheetEl); x && x.focus({ preventScroll: true });
@@ -344,13 +344,24 @@
   function creativeOf(u) {
     const c = u.creative || {};
     let h = 0; for (const ch of u.name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    u.creative = {
-      v: 2, bio: c.v === 2 && typeof c.bio === 'string' ? c.bio : '', seed: c.seed || 1 + (h % 900),
-      images: (Array.isArray(c.images) ? c.images : []).filter(Creative.okImage).slice(0, Creative.MAX_IMAGES),
-      personal: (Array.isArray(c.personal) ? c.personal : []).filter(Creative.okImage).slice(0, Creative.MAX_PERSONAL),
-    };
+    const images = (Array.isArray(c.images) ? c.images : []).filter(Creative.okImage).slice(0, Creative.MAX_IMAGES);
+    const personal = (Array.isArray(c.personal) ? c.personal : []).filter(Creative.okImage).slice(0, Creative.MAX_PERSONAL);
+    // alts: the person's own description of each picture (its text alternative), by the picture's key;
+    // descriptions of pictures that have been removed are dropped
+    const alts = {}, had = c.alts && typeof c.alts === 'object' ? c.alts : {};
+    images.concat(personal).forEach(src => { const k = imgKey(src); if (typeof had[k] === 'string' && had[k].trim()) alts[k] = had[k].slice(0, ALT_MAX); });
+    u.creative = { v: 2, bio: c.v === 2 && typeof c.bio === 'string' ? c.bio : '', seed: c.seed || 1 + (h % 900), images, personal, alts };
     return u.creative;
   }
+  // A short, stable key for an uploaded picture (a data: URL), so its description follows it when pictures move.
+  const ALT_MAX = 250;
+  function imgKey(src) {
+    let h = 2166136261;
+    for (let i = 0; i < src.length; i += Math.max(1, src.length >> 12)) h = Math.imul(h ^ src.charCodeAt(i), 16777619) >>> 0;
+    return 'i' + h.toString(36) + src.length.toString(36);
+  }
+  /** The description the person gave this picture, or '' if none. */
+  const altOf = src => (S.user && src && creativeOf(S.user).alts[imgKey(src)]) || '';
   // The profile links a person may add for their Community Gallery page: LinkedIn, and Instagram if they like.
   // What they type (a full address, or just the name or @handle) is turned into a link to that site and
   // nowhere else; anything that does not look like one gives '' and is not shown.
@@ -518,8 +529,9 @@
           <div class="tri__fill"></div>
           <div class="tri__grain"></div>
           ${PILLARS.map((p, i) => `<button class="tri__v tri__v--${p.id}" data-act="tri-snap" data-k="${i}"><b>${p.name}</b><span class="lbl" id="tri-p${i}"></span></button>`).join('')}
-          <div class="tri__puck" id="puck" role="slider" tabindex="0" aria-label="Interest mix"></div>
+          <div class="tri__puck" id="puck" role="slider" tabindex="0" aria-label="Interest mix" aria-describedby="tri-help"></div>
         </div>
+        <p class="sr-only" id="tri-help">Arrow keys move the dot: up toward ${PILLARS[0].name}, left toward ${PILLARS[1].name}, right toward ${PILLARS[2].name}. Or choose a corner.</p>
         <div id="trimix"></div>`;
       return `
         <h1 class="display">What makes you<br>stop scrolling?</h1>
@@ -539,6 +551,10 @@
       if (step === 'mix') Setup.mountTri();
       if (step === 'topics') Setup.paintTopics();
       Setup.gate();
+      // a new step is a new question: focus its heading so it is read out, and Tab starts there
+      const h = body.querySelector('h1');
+      titleFrom(h);
+      if (h && dir) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     },
     gate() {
       const su = UI.setup, step = STEPS[su.step];
@@ -564,6 +580,7 @@
         puck.style.top = (a * A[1] + b * B[1] + c * C[1]) * 100 + '%';
         puck.style.background = FX.mixColor(UI.setup.mix);
         UI.setup.mix.forEach((v, i) => { $('#tri-p' + i).textContent = Math.round(v * 100) + '%'; });
+        puck.setAttribute('aria-valuetext', PILLARS.map((p, i) => `${p.name} ${Math.round(UI.setup.mix[i] * 100)}%`).join(', '));
         $('#trimix').innerHTML = mixBar(UI.setup.mix);
       };
       const setFrom = (clientX, clientY) => {
@@ -751,6 +768,7 @@
     html() {
       const u = S.user;
       return `${bar()}<section class="dash">
+        <h1 class="sr-only">My Dashboard</h1>
         <div class="dash__side">
         ${secHead('Profile')}
         ${u ? `<div id="dash-profile">${Dashboard.badge()}</div>` : `<div class="guestcard">
@@ -829,7 +847,9 @@
       const row = (kind, list, max, label, what) => `<div class="cbe__field"><span class="lbl"><span>${label}</span><em>${list.length} / ${max}</em></span>
           <div class="cbe__imgs">${list.map((src, i) => `<span class="cbe__thumb${kind === 'work' && !i ? ' is-main' : ''}" style="background-image:url(${src})">${
             kind !== 'work' ? '' : i ? `<button class="cbe__pick" data-act="cb-main" data-i="${i}" aria-label="Make ${what} ${i + 1} your main work"></button>` : '<em class="cbe__main">Main</em>'}<button class="cbe__rm" data-act="cb-rm" data-kind="${kind}" data-i="${i}" aria-label="Remove ${what} ${i + 1}">${G.close}</button></span>`).join('')}
-            ${list.length >= max ? '' : `<button class="cbe__add" data-act="cb-add" data-kind="${kind}" aria-label="Add ${what}s">${G.plus}</button><input type="file" data-file="${kind}" accept="image/*" multiple hidden>`}</div></div>`;
+            ${list.length >= max ? '' : `<button class="cbe__add" data-act="cb-add" data-kind="${kind}" aria-label="Add ${what}s">${G.plus}</button><input type="file" data-file="${kind}" accept="image/*" multiple hidden>`}</div>
+          ${list.map((src, i) => `<label class="cbe__alt"><span class="lbl"><span>Describe ${what} ${i + 1}</span><em>For screen readers</em></span>
+            <input class="cbe__in" type="text" data-alt="${imgKey(src)}" maxlength="${ALT_MAX}" autocomplete="off" placeholder="What’s in the picture?" value="${esc(altOf(src))}"></label>`).join('')}</div>`;
       return `<div class="cbe">
         <h2>Edit Profile</h2>
         <div class="cbe__field"><span class="lbl">Name</span>
@@ -856,7 +876,7 @@
         <p class="cbe__note">${cr.images.length > 1 ? 'Both rows join your creative badge. The first work sample is your main work: tap another to put it first.' : 'Both rows join your creative badge. Your first work sample is also your main work in the Community Gallery.'}</p>
         ${main ? `<hr class="cbe__hr">
         <div class="cbe__field cbe__cover${UI.coverNew ? ' is-new' : ''}" id="cbe-cover"><span class="lbl"><span>Your main work</span><em>Gallery preview</em></span>
-          <div class="cbe__tile"><span class="wtile wtile--demo" style="--k:${window.Works.scaleOf(main)}"><span class="wtile__in"><img class="art" src="${main}" alt="Your main work"></span><span class="wtile__name" id="cbe-cover-name">${esc(u.name)}</span></span></div>
+          <div class="cbe__tile"><span class="wtile wtile--demo" style="--k:${window.Works.scaleOf(main)}"><span class="wtile__in"><img class="art" src="${main}" alt="${esc(altOf(main) || 'Your main work')}"></span><span class="wtile__name" id="cbe-cover-name">${esc(u.name)}</span></span></div>
           <p class="cbe__note">This is how you show in the Community Gallery, under People. <span class="if-hover">Pointing at it shows your name; a click opens your profile.</span><span class="if-touch">A tap on it opens your profile.</span></p></div>` : ''}
         <div class="cbe__foot"><button class="btn btn--primary" data-act="cb-done">Done</button></div>
       </div>`;
@@ -1086,6 +1106,7 @@
       ${logo('#/home')}
       <p>${INFO.dates}<br>${INFO.venue}<br>${INFO.address}</p>
       <p class="lbl dim">CHI is sponsored by ACM SIGCHI.<br>Prototype — sessions, rooms and people are sample content.</p>
+      <p class="lbl"><a class="link" href="#/accessibility">Accessibility</a></p>
     </footer>`;
   }
 
@@ -1139,6 +1160,36 @@
   };
 
   /* ---------- 9. About ---------- */
+  // What this site does for accessibility, what it does not do yet, and how to tell us. Linked from every footer.
+  const Accessibility = {
+    html() {
+      return `${bar()}<section class="about stagger">
+        <p class="lbl">Accessibility</p>
+        <h1 class="display">Made for<br>everyone at CHI.</h1>
+        <p class="lede">We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
+
+        ${secHead('What works today')}
+        <ul class="kinds">
+          <li><b>Screen readers</b><span>Pages use headings, landmarks and labelled controls. Your creative badge is read as one sentence. Each page names itself in the browser tab, and focus moves to the new page when you go somewhere.</span></li>
+          <li><b>Keyboard</b><span>Everything can be used from the keyboard: Tab to move, Enter or Space to choose. On the map, the rooms of each level and the accessible route are also buttons. The interest triangle moves with the arrow keys, and its three corners are buttons.</span></li>
+          <li><b>Pictures</b><span>When you add work samples or interest images, you can describe each one. That description is what a screen reader reads.</span></li>
+          <li><b>Colour</b><span>Colour is never the only sign: every domain has its icon and name too. Small coloured text is lightened to stay readable.</span></li>
+          <li><b>Motion</b><span>If your device asks for reduced motion, animations are cut back.</span></li>
+          <li><b>Zoom</b><span>Pages can be zoomed to 200% and reflow on narrow screens.</span></li>
+        </ul>
+
+        ${secHead('At the conference')}
+        <p>Each session lists its access provision, such as live captions, ASL interpretation, transcripts or step-free access. The map shows the accessible route on every level.</p>
+
+        ${secHead('Known limits')}
+        <p>The venue map and the Community Gallery are pictures first. The small dots and strips in them are below the usual size for a target; the same people and rooms can be reached through the room list, the person cards and the gallery's zoom slider.</p>
+
+        ${secHead('Tell us')}
+        <p>Something in the way? Write to <b>[contact email]</b> with what you were trying to do and what happened, and we will fix it.</p>
+      </section>${footer()}`;
+    },
+  };
+
   const About = {
     html() {
       return `${bar()}<section class="about stagger">
@@ -1403,7 +1454,7 @@
   /* ======================================================================
      Router + actions
      ====================================================================== */
-  const SCREENS = { '': Landing, join: Join, setup: Setup, icon: Reveal, login: Login, dashboard: Dashboard, home: Home, events: Events, about: About };
+  const SCREENS = { '': Landing, join: Join, setup: Setup, icon: Reveal, login: Login, dashboard: Dashboard, home: Home, events: Events, about: About, accessibility: Accessibility };
   /* Scroll-linked reveals. As a section scrolls up from the bottom edge, its heading types out letter by letter
      and its content fades up; everything is fully shown by the time it reaches the middle of the screen.
      Each piece plays once: it never goes backwards, and once fully shown it stays shown, including when the
@@ -1501,6 +1552,23 @@
     app.scrollTop = 0;
     leave = (screen.mount && screen.mount(p.slice(1))) || null;
     ScrollReveal.scan(app);
+    announcePage(firstRender);
+    firstRender = false;
+  }
+  // Each view names itself in the browser tab (WCAG 2.4.2). After a change of view, focus moves to its main
+  // heading so a screen reader says where you are and Tab starts from the top of the new page (2.4.3).
+  let firstRender = true;
+  function titleFrom(h) {
+    // a line break in a heading reads as a space
+    const name = h ? [...h.childNodes].map(n => n.nodeName === 'BR' ? ' ' : n.textContent).join('').replace(/\s+/g, ' ').trim() : '';
+    document.title = (name && !/^CHI\s*2027/.test(name) ? name + ' · ' : '') + 'CHI 2027 — Pittsburgh, May 10–14';
+  }
+  function announcePage(initial) {
+    const h = app.querySelector('h1');
+    titleFrom(h);
+    if (initial || !h) return;
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
   }
   function go(r) { if (location.hash === '#/' + r) render(); else location.hash = '#/' + r; }
 
@@ -1638,6 +1706,22 @@
     if (e.key === 'Escape') { if (Tour.aside) closeSheet(); else if (Tour.on) Tour.end(); else if (!sheetEl.hidden) closeSheet(); else if (!menuEl.hidden) closeMenu(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
   });
+  // a picture's description: kept as it is typed, written to storage when the field is left
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (!t.dataset || !t.dataset.alt || !S.user) return;
+    const alts = creativeOf(S.user).alts, v = t.value.slice(0, ALT_MAX);
+    if (v.trim()) alts[t.dataset.alt] = v; else delete alts[t.dataset.alt];
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (!(t.dataset && t.dataset.alt && S.user)) return;
+    save();
+    // the gallery preview follows, without redrawing the editor (focus stays where the person moved it)
+    const cov = document.querySelector('#cbe-cover img');
+    if (cov) cov.alt = altOf(creativeOf(S.user).images[0]) || 'Your main work';
+    profileChanged();
+  });
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset && t.dataset.in) { UI.setup[t.dataset.in] = t.value; Setup.gate(); if (t.dataset.in === 'email') Setup.paintMatch(); }
@@ -1715,7 +1799,7 @@
   });
 
   window.APP = { prevRoute: () => prevRoute, screens: SCREENS, actions: {}, icon, esc, toast, openSheet, closeSheet, sheetScreen, eventSheet, addBtn, evCard, go, bar, G, state: () => S, dayLabel, floorOf, presentingAt,
-    interestsOf, creativeOf, linkOf, linksOf, onColor, footer, mode: () => S.mode,
+    interestsOf, creativeOf, altOf, linkOf, linksOf, onColor, footer, mode: () => S.mode,
     // back from the share screen to the editor, in the same drawer
     editProfile: () => { sheetScreen(Dashboard.editorHTML(), -1); Dashboard.drawCreative(); },
     subText: () => Dashboard.subText(),

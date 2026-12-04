@@ -437,6 +437,10 @@
     if (!L) return false;
     el.style.setProperty('--s', L.s.toFixed(2) + 'px');
     el.innerHTML = L.c.boxes.map(b => draw(b, L.s, L.ox, L.oy)).join('');
+    // one picture to a screen reader: the sentence it spells, not its scattered words and shapes
+    const said = L.c.boxes.filter(b => b.kind === 'w').map(b => b.text).join(' ').replace(/\s+/g, ' ').trim();
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', 'Creative badge' + (said ? ': ' + said : ''));
     return true;
   }
 

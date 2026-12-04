@@ -210,7 +210,7 @@
       return `<button class="wtile wtile--add is-me" data-act="cb-edit" data-id="me" tabindex="-1" aria-label="Add your work" style="--k:.66;--c:${c}">
         <i class="wtile__tint"></i><span class="wtile__in">${A.G.plus}<span class="lbl">Add your work</span></span></button>`;
     }
-    return `<a class="wtile${p.me ? ' is-me' : ''}" href="#/gallery/person/${p.id}" data-id="${p.id}" data-cat="${p.ints[0]}" tabindex="-1" style="--k:${p.img ? Works.scaleOf(p.img) : Works.scale(p)};--c:${c}" aria-label="${esc(p.me ? 'Your main work' : 'Work by ' + p.name)}">
+    return `<a class="wtile${p.me ? ' is-me' : ''}" href="#/gallery/person/${p.id}" data-id="${p.id}" data-cat="${p.ints[0]}" tabindex="-1" style="--k:${p.img ? Works.scaleOf(p.img) : Works.scale(p)};--c:${c}" aria-label="${esc(p.me ? 'Your main work' + (A.altOf(p.img) ? ': ' + A.altOf(p.img) : '') : 'Work by ' + p.name)}">
       <i class="wtile__tint"></i>
       <span class="wtile__in">${p.img ? `<img class="art" src="${p.img}" alt="">` : Works.art(p)}</span>
       <span class="wtile__name">${esc(p.name)}${p.me ? '<em class="tag tag--solid">You</em>' : ''}</span>
@@ -624,8 +624,8 @@
     if (p.me) {
       if (!p.works.length) return '';
       return `<h2 class="lbl gpage__h">${p.works.length > 1 ? 'Work samples' : 'Work'}</h2>
-        <div class="gwork"><img class="gwork__main" src="${p.works[0]}" alt="Your main work">
-          ${p.works.length > 1 ? `<div class="gwork__more">${p.works.slice(1).map((src, i) => `<img src="${src}" alt="Work sample ${i + 2}">`).join('')}</div>` : ''}</div>`;
+        <div class="gwork"><img class="gwork__main" src="${p.works[0]}" alt="${esc(A.altOf(p.works[0]) || 'Your main work')}">
+          ${p.works.length > 1 ? `<div class="gwork__more">${p.works.slice(1).map((src, i) => `<img src="${src}" alt="${esc(A.altOf(src) || 'Work sample ' + (i + 2))}">`).join('')}</div>` : ''}</div>`;
     }
     if (!p.work) return '';
     return `<h2 class="lbl gpage__h">Work</h2>

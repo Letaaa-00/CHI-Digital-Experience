@@ -1376,3 +1376,41 @@ svg.art--h { width: auto; height: 100%; }
   .gpage__body { max-width: 680px; padding-top: 56px; }
   .gpage h1 { font-size: clamp(48px, 4.4vw, 68px); }
 }
+
+/* ---------- Accessibility (WCAG 2.2 AA) ----------
+   Overrides kept together so they are easy to find and review. */
+
+/* 1.4.3 Contrast: the twelve domain colours stay vivid as fills, but where one is used for small TEXT it is
+   lifted toward white so every domain reads at 4.5:1 or more on the darkest surfaces (Health's blue and
+   Privacy's green fell short as they were). The full-strength red of "Full" is lifted the same way. */
+.ev__meta span:first-child, .evd__top .lbl span, .evp__k, .pres summary .lbl, .rec__top .lbl,
+.map__card .lbl, .rcard__ev .lbl, .gpage__body > .lbl:first-child, .gat .lbl b,
+.map__card .rcard__occ.is-full b { color: color-mix(in srgb, var(--c, var(--r)) 62%, #fff); }
+.map__card .rcard__occ.is-full b { --c: var(--r); }
+/* grey labels sat at 4.4:1 on the raised surface: a step lighter clears 4.5:1 everywhere */
+:root { --muted: #969696; }
+
+/* 1.4.11 Non-text contrast: the edge that shows where to type is at least 3:1 against the page */
+.field input, .cbe__in, .cbe__field textarea, .inline input { border-color: #7a7a7a; }
+.field input:focus, .cbe__in:focus, .cbe__field textarea:focus, .inline input:focus { border-color: #fff; box-shadow: 0 1px 0 #fff; }
+
+/* 2.5.8 Target size: text-style buttons are at least 24px tall */
+.link { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* 2.4.3 / 2.4.7: a heading that receives focus after a page change needs no ring; everything you can operate keeps one */
+h1[tabindex="-1"]:focus { outline: none; }
+
+/* The map's rooms as buttons (keyboard and screen readers). Out of sight until one has focus, then a panel. */
+.map__keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.map__keys:focus-within { width: auto; height: auto; clip-path: none; white-space: normal; z-index: 30;
+  left: 12px; right: 12px; top: calc(var(--bar-h, 60px) + 64px); display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 14px; background: var(--surface); border: 1px solid var(--line-2); }
+.map__keys .lbl { width: 100%; color: var(--text-2); }
+
+/* Edit Profile: a description (text alternative) under each picture */
+.cbe__alt { display: block; margin-top: 12px; }
+.cbe__alt .lbl { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.cbe__alt .lbl em { font-style: normal; color: var(--muted); }
+
+/* 1.4.10 Reflow: at 320px wide (or 400% zoom) the presenter card's column may shrink with the screen */
+.guestcard, .linkcard { grid-template-columns: minmax(0, 1fr); }

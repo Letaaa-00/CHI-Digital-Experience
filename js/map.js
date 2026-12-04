@@ -196,6 +196,7 @@
       // on a first visit the controls stay out of sight until the arrival animation has settled into the plan
       return `<section class="map${A.seen('map') ? '' : ' is-first'}" id="map" data-view="2d" aria-label="Venue map">
         ${A.bar({ cls: 'bar--float' })}
+        <h1 class="sr-only">Venue map</h1>
         <div class="fp" id="fp">
           <svg class="fp__svg" id="fpsvg" aria-hidden="true"></svg>
           <div class="fp__people" id="fppl">
@@ -219,6 +220,7 @@
           <button class="fchip is-on" data-act="map-filter" data-cat="">Everyone</button>
           ${cats.map(c => `<button class="fchip" style="--c:${c.color}" data-act="map-filter" data-cat="${c.id}">${A.icon(c.id)}${c.name}</button>`).join('')}
         </div>
+        <div class="map__keys" id="mkeys" role="group" aria-label="Rooms on this level"></div>
         <div class="map__card" id="mcard" hidden></div>
       </section>`;
     },
@@ -391,6 +393,12 @@
       box.style.setProperty('--ps', (1 - 0.3 * tilt).toFixed(3)); // marks shrink a little in 3D
       box.classList.toggle('is-spread', t > 0.6);             // dots can be tapped once they have opened up
       box.classList.toggle('no-people', pv < 0.5);
+      const kb = pv < 0.5 ? '' : t > 0.6 ? 'dots' : 'groups';
+      if (kb !== r.kb) {
+        r.kb = kb;
+        groups.forEach(el => { el.firstElementChild.tabIndex = kb === 'groups' ? 0 : -1; });
+        dots.forEach(el => { el.firstElementChild.tabIndex = kb === 'dots' ? 0 : -1; });
+      }
       if (r.card === 'person' && (pv < 0.5 || t < 0.6)) hideCard();
       const gq = GROUPS.map(g => c.proj(g.x, g.y, zM));
       groups.forEach((el, k) => { el.style.transform = `translate(${gq[k][0].toFixed(1)}px,${gq[k][1].toFixed(1)}px)`; });
@@ -504,7 +512,7 @@
 
     box.classList.toggle('is-intro', r.intro);
     setView('2d');
-    paintLevels();
+    paintLevels(); paintKeys();
     if (!r.intro) P = preset('2d', st.floor); // seen before: no arrival, straight to the plan
     measure();
     applyFilter();
@@ -535,10 +543,20 @@
     $$('#fppl .pd.is-sel').forEach(d => d.classList.remove('is-sel'));
     if (st.pick) { st.pick = null; if (R) R.redraw(); }
   }
+  // The plan is a picture: its rooms and the accessible-route sign are also here as buttons, for the keyboard and
+  // for screen readers (WCAG 2.1.1, 1.1.1). Out of sight until one of them has focus.
+  function paintKeys() {
+    const el = $('#mkeys'); if (!el) return;
+    const f = FLOORS[st.floor];
+    el.setAttribute('aria-label', `Rooms on ${f.name}`);
+    el.innerHTML = `<p class="lbl">${A.esc(f.name)} · rooms</p>`
+      + f.rooms.filter(rm => rm.id && ROOM[rm.id]).map(rm => `<button class="fchip" data-act="map-room" data-room="${rm.id}">${A.esc(ROOM[rm.id].name)}</button>`).join('')
+      + (f.access ? `<button class="fchip" data-act="map-access" data-f="${st.floor}">Accessible route</button>` : '');
+  }
   function goFloor(i) {
     if (!R) return;
     R.endIntro(); hideCard();
-    st.floor = i; paintLevels();
+    st.floor = i; paintLevels(); paintKeys();
     R.tweenTo(preset(st.view, i), 900);
   }
   function applyFilter() {
@@ -547,6 +565,8 @@
     if (R) R.redraw();
   }
 
+  // a card opened from the keyboard takes focus, so what it offers is the next thing reached
+  const cardFocus = e => { if (e && e.detail === 0) { const b = $('#mcard .btn, #mcard button'); b && b.focus({ preventScroll: true }); } };
   const closeBtn = `<button class="mcard__x" data-act="map-close" aria-label="Close">${A.G.close}</button>`;
   // the international symbol of access on a white sign (24 × 24); the tap area reaches a little beyond it
   const ACCESS = '<rect x="-6" y="-6" width="36" height="36" fill="transparent"/><rect width="24" height="24" rx="3" fill="#fff"/>'
@@ -621,27 +641,33 @@
     'map-locate'() {
       if (!R) return;
       R.endIntro();
-      st.floor = MINE; paintLevels(); hideCard();
+      st.floor = MINE; paintLevels(); paintKeys(); hideCard();
       // centre on you: find where you sit with no zoom or pan, then zoom in and pan that offset away
       const base = preset(st.view, st.floor), c = camera(base, R.areas), q = c.proj(YOU.x, YOU.y, c.base(MINE) + 0.4);
       const z = st.view === '3d' ? 1.8 : 2.4;
       R.tweenTo({ ...base, z, px: -(q[0] - c.vcx) * z, py: -(q[1] - c.vcy) * z }, 800);
     },
     'map-floor'(el) { if (+el.dataset.f !== st.floor || (R && R.intro)) goFloor(+el.dataset.f); },
-    'map-group'(el) {
+    'map-group'(el, e) {
       // zoom into a group until it has opened into dots, centred on it
       if (!R) return;
       const g = GROUPS[+el.dataset.i], base = preset(st.view, st.floor), c = camera(base, R.areas);
       const q = c.proj(g.x, g.y, c.base(MINE) + 0.4), z = Math.max(P.z, SPREAD[1] + 0.5);
-      R.tweenTo({ ...base, z, px: -(q[0] - c.vcx) * z, py: -(q[1] - c.vcy) * z }, 700);
+      const gi = +el.dataset.i, kbd = e && e.detail === 0;
+      R.tweenTo({ ...base, z, px: -(q[0] - c.vcx) * z, py: -(q[1] - c.vcy) * z }, 700, () => {
+        if (!kbd) return;
+        const k = PEOPLE.findIndex(p => p.g === gi), d = k >= 0 && $$('#fppl .pd')[k];
+        if (d) d.firstElementChild.focus({ preventScroll: true });
+      });
     },
-    'map-person'(el) {
+    'map-person'(el, e) {
       pstack.list = stackAt(+el.dataset.i); pstack.k = 0;
       showPerson(0);
       const card = $('#mcard'); card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
+      cardFocus(e);
     },
     'map-pp'(el) { showPerson(pstack.k + +el.dataset.d); },
-    'map-access'(el) {
+    'map-access'(el, e) {
       const f = FLOORS[+el.dataset.f], card = $('#mcard');
       $$('#fppl .pd.is-sel').forEach(d => d.classList.remove('is-sel'));
       if (st.pick) { st.pick = null; R && R.redraw(); }
@@ -650,8 +676,9 @@
       card.innerHTML = `<span class="pcard__ico pcard__ico--access"><svg viewBox="0 0 24 24" aria-hidden="true">${ACCESS}</svg></span><div class="pcard__t"><b>Accessible route</b><span class="lbl">${f.name} · ${A.esc(f.access.where)}</span><span class="pcard__note">${A.esc(f.access.note)}</span></div>${closeBtn}`;
       card.hidden = false; if (R) R.card = 'access';
       card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
+      cardFocus(e);
     },
-    'map-room'(el) {
+    'map-room'(el, e) {
       // at any zoom: dots sit above the rooms, so a tap on a dot still goes to that person
       if (!R || R.intro) return;
       const rm = ROOM[el.dataset.room], f = FLOORS[rm.floorIndex], cat = roomCat(rm.id), { now, on, next, occ } = roomNow(rm.id);
@@ -671,6 +698,7 @@
       card.hidden = false; R.card = 'room';
       card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
       st.pick = rm.id; R.redraw();
+      cardFocus(e);
     },
     'map-close'() { hideCard(); },
     'map-filter'(el) {
