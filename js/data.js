@@ -28,7 +28,7 @@
   const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 
   const PILLARS = [
-    { id: 'g', name: 'Communities',     color: BRAND.g, line: 'How people gather, organise and belong.' },
+    { id: 'g', name: 'Communities',     color: BRAND.g, line: 'How people gather, organize and belong.' },
     { id: 'r', name: 'New methods',     color: BRAND.r, line: 'New tools, techniques and ways of making.' },
     { id: 'b', name: 'Human behaviors', color: BRAND.b, line: 'Why people do what they do with technology.' },
   ];
@@ -146,9 +146,9 @@
   const E = [
     ['e01', 0, '08:30', '10:00', 'keynote', 'design', 'ballroom', 'Opening Plenary & Keynote: Bridges We Haven’t Built Yet', 'The chairs open CHI 2027, followed by a keynote on what it takes to connect research, practice and the public.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
     ['e02', 0, '11:15', '12:45', 'papers', 'ai', 'r301', 'Conversational Agents & Trust', 'Six papers on how people calibrate trust in assistants that talk back.', 'Chair: N. Okafor'],
-    ['e03', 0, '11:15', '12:45', 'papers', 'access', 'r302', 'Accessible Navigation', 'Wayfinding, transit and maps designed with blind and low-vision travellers.', 'Chair: L. Haddad'],
+    ['e03', 0, '11:15', '12:45', 'papers', 'access', 'r302', 'Accessible Navigation', 'Wayfinding, transit and maps designed with blind and low-vision travelers.', 'Chair: L. Haddad'],
     ['e04', 0, '11:15', '12:45', 'papers', 'health', 'r303', 'Wellbeing at Work', 'Breaks, boundaries and burnout: technology in the working day.', 'Chair: S. Lindqvist'],
-    ['e05', 0, '14:15', '15:45', 'workshop', 'social', 'r401', 'Designing With Communities, Not For Them', 'A hands-on session on participatory methods that share power as well as sticky notes.', 'Organisers: M. Tavares, J. Oyelaran'],
+    ['e05', 0, '14:15', '15:45', 'workshop', 'social', 'r401', 'Designing With Communities, Not For Them', 'A hands-on session on participatory methods that share power as well as sticky notes.', 'Organizers: M. Tavares, J. Oyelaran'],
     ['e06', 0, '14:15', '15:45', 'papers', 'dataviz', 'r304', 'Visualization for the Public', 'Charts in newsrooms, museums and city halls — and how people really read them.', 'Chair: H. Brandt'],
     ['e07', 0, '16:30', '18:00', 'panel', 'privacy', 'ballroom', 'Who Owns the Interaction? AI, Agency & Consent', 'Researchers, designers and policy folk argue it out. Bring questions and rebuttals.', 'Moderator: R. Castellanos'],
     ['e08', 0, '18:00', '20:00', 'demos', 'playful', 'hallB', 'Reception: Demos, Exhibits, Food & Drinks', 'Try this year’s interactive demos with a drink in hand. Everything is meant to be touched.', '60+ demo teams'],
@@ -160,7 +160,7 @@
     ['e13', 1, '11:15', '12:45', 'papers', 'privacy', 'r303', 'Usable Privacy', 'Consent flows, permission prompts and the gap between policy and practice.', 'Chair: E. Novak'],
     ['e41', 1, '10:30', '13:00', 'demos', 'ai', 'hallB', 'Interactive Demos: AI in the Loop', 'Hands-on demos of AI systems built to work with people, not instead of them. Try them, break them, talk to the teams.', '35 demo teams'],
     ['e14', 1, '14:15', '15:45', 'posters', 'design', 'hallA', 'Posters: Session A', 'Late-breaking work across design, health and accessibility. Authors at their boards.', '120 posters'],
-    ['e15', 1, '14:15', '15:45', 'workshop', 'spatial', 'r402', 'Prototyping Mixed Reality on a Budget', 'Cardboard, phones and open tools: get a spatial idea standing in ninety minutes.', 'Organisers: T. Nakamura, B. Ferreira'],
+    ['e15', 1, '14:15', '15:45', 'workshop', 'spatial', 'r402', 'Prototyping Mixed Reality on a Budget', 'Cardboard, phones and open tools: get a spatial idea standing in ninety minutes.', 'Organizers: T. Nakamura, B. Ferreira'],
     ['e16', 1, '16:30', '18:00', 'papers', 'playful', 'r305', 'Games for Change', 'Play as a method for civic, health and climate questions.', 'Chair: I. Sørensen'],
     ['e17', 1, '18:30', '20:00', 'meetup', 'social', 'terrace', 'First-Timers at CHI', 'New here? Meet other first-timers and a few veterans who remember how it felt.', 'Hosted by the Student Mentoring Program'],
 
@@ -168,7 +168,7 @@
     ['e19', 2, '09:00', '10:30', 'papers', 'access', 'r302', 'Aging & Assistive Technology', 'Designing with older adults for independence, not surveillance.', 'Chair: F. Morales'],
     ['e20', 2, '11:15', '12:45', 'papers', 'spatial', 'r305', 'Spatial Interfaces & XR', 'Input, locomotion and comfort in headsets and rooms.', 'Chair: V. Petrov'],
     ['e21', 2, '11:15', '12:45', 'papers', 'health', 'r303', 'Digital Mental Health', 'Peer support, self-tracking and the limits of an app.', 'Chair: G. Adeyemi'],
-    ['e22', 2, '12:45', '14:15', 'social', 'design', 'hallC', 'Job Fair', 'Labs, studios and companies hiring across HCI. Bring a portfolio link.', '40+ organisations · Hosts: L. Ferraro, T. Nakashima'],
+    ['e22', 2, '12:45', '14:15', 'social', 'design', 'hallC', 'Job Fair', 'Labs, studios and companies hiring across HCI. Bring a portfolio link.', '40+ organizations · Hosts: L. Ferraro, T. Nakashima'],
     ['e23', 2, '14:15', '15:45', 'mentoring', 'edu', 'r306', 'Student Mentoring: Small-Group Sessions', 'Students meet experienced researchers in small groups to talk research, careers and making the most of CHI.', 'Student Mentoring Program'],
     ['e24', 2, '14:15', '15:45', 'panel', 'society', 'ballroom', 'Sustainable HCI: Beyond the Carbon Footprint', 'What responsible computing asks of researchers, conferences and products.', 'Moderator: O. Lindgren'],
     ['e25', 2, '16:30', '18:00', 'posters', 'ai', 'hallA', 'Posters: Session B', 'Late-breaking work across AI, visualization and social computing.', '120 posters'],
@@ -178,7 +178,7 @@
     ['e28', 3, '09:00', '10:30', 'papers', 'dataviz', 'r304', 'Data Physicalization', 'Data you can hold, wear and walk through.', 'Chair: Y. Tanaka'],
     ['e29', 3, '11:15', '12:45', 'papers', 'society', 'r302', 'Civic Tech & Policy', 'Public services, participation and the politics of interfaces.', 'Chair: Z. Rahman'],
     ['e30', 3, '11:15', '12:45', 'papers', 'design', 'r306', 'Design Research in Practice', 'How design research travels from the studio to the people it is for.', 'Chair: T. Okonjo'],
-    ['e31', 3, '14:15', '15:45', 'workshop', 'playful', 'r401', 'Playful Research Methods', 'Card decks, improv and toys as serious instruments.', 'Organisers: Q. Lemaire, U. Baptiste'],
+    ['e31', 3, '14:15', '15:45', 'workshop', 'playful', 'r401', 'Playful Research Methods', 'Card decks, improv and toys as serious instruments.', 'Organizers: Q. Lemaire, U. Baptiste'],
     ['e32', 3, '14:15', '15:45', 'papers', 'privacy', 'r303', 'Security Behaviors in the Wild', 'Passwords, scams and the workarounds people actually use.', 'Chair: X. Volkov'],
     ['e40', 3, '14:15', '15:45', 'papers', 'dataviz', 'r304', 'Visualization Literacy', 'How people learn to read, question and make charts.', 'Chair: A. Lindholm'],
     ['e33', 3, '16:30', '18:00', 'meetup', 'access', 'r404', 'Accessibility Community Mixer', 'Open to everyone working on or curious about access. Quiet room next door.', 'Community-run · Host: L. Haddad'],
@@ -195,7 +195,7 @@
   // Talks are captioned live with a transcript after; the large halls have hearing loops and reserved seats;
   // plenaries add sign-language interpretation; hands-on sessions share materials ahead.
   const A11Y = {
-    captions: 'Live captions', transcript: 'Transcript afterwards', asl: 'ASL interpretation', loop: 'Hearing loop',
+    captions: 'Live captions', transcript: 'Transcript afterward', asl: 'ASL interpretation', loop: 'Hearing loop',
     seats: 'Reserved accessible seating', materials: 'Materials shared in advance', audio: 'Audio description of slides',
     quiet: 'Quiet room nearby', tactile: 'Tactile & audio versions',
   };
@@ -302,8 +302,8 @@
         [['e11', 'Paper', 'Soft Signals: Knitted Haptic Sleeves for Remote Co-Presence'], ['e08', 'Demo', 'Soft Signals — try the sleeve']], 'linkedin instagram'),
       person('Ngozi Okafor', 'researcher', 'ai', 'social', 'Hello, I am Ngozi Okafor asking when people should trust a machine that talks back',
         [['e02', 'Session chair']], 'linkedin', 'Trust, Week by Week: A Diary Study of Talking Assistants'),
-      person('Leila Haddad', 'researcher', 'access', 'spatial', 'I am Leila Haddad building transit maps you can hear, with blind travellers, for CHI 27',
-        [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding With Blind Travellers']], 'linkedin'),
+      person('Leila Haddad', 'researcher', 'access', 'spatial', 'I am Leila Haddad building transit maps you can hear, with blind travelers, for CHI 27',
+        [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding With Blind Travelers']], 'linkedin'),
       person('Kenji Ishida', 'researcher', 'physical', 'spatial', 'Hi! Kenji Ishida here making skin feel things that are not there at CHI 27',
         [['e10', 'Paper', 'Phantom Textures: Rendering Roughness With Mid-Air Ultrasound']], 'linkedin instagram'),
       person('Chipo Dlamini', 'practitioner', 'ai', 'design', 'I am Chipo Dlamini drawing with machines and arguing about who holds the pen',
@@ -311,7 +311,7 @@
       person('Grace Adeyemi', 'researcher', 'health', 'social', 'Hi! I am Grace Adeyemi studying peer support, self-tracking and the limits of an app',
         [['e21', 'Paper', 'After the App: Peer Support Beyond the Download']], 'linkedin'),
       person('Yuki Tanaka', 'researcher', 'dataviz', 'physical', 'Yuki Tanaka here at CHI 27 turning data into things you can hold + wear',
-        [['e28', 'Paper', 'Wearing the Numbers: Data Jewellery for Personal Air Quality']], 'linkedin instagram'),
+        [['e28', 'Paper', 'Wearing the Numbers: Data Jewelry for Personal Air Quality']], 'linkedin instagram'),
       person('Zara Rahman', 'researcher', 'society', 'privacy', 'I am Zara Rahman reading the politics hidden in public service forms. Ask me at CHI 27',
         [['e29', 'Paper', 'The Politics of the Form: Benefit Applications as Interfaces']], 'linkedin'),
       person('Eva Novak', 'practitioner', 'privacy', 'ai', 'Hi! I am Eva Novak fixing consent pop-ups so that yes means yes',
@@ -331,7 +331,7 @@
       person('Aroha Ngata', 'practitioner', 'access', 'design', 'Hi! I am Aroha Ngata designing with elders, not for them',
         [['e14', 'Poster', 'With, Not For: Co-Design Evenings With Elders']], 'linkedin'),
       person('Bruna Ferreira', 'practitioner', 'spatial', 'ai', 'Hi! I am Bruna Ferreira prototyping mixed reality with cardboard and phones at CHI 27',
-        [['e15', 'Workshop organiser'], ['e41', 'Demo', 'Cardboard XR: A Mixed-Reality Kit for the Price of Lunch']], 'linkedin instagram'),
+        [['e15', 'Workshop organizer'], ['e41', 'Demo', 'Cardboard XR: A Mixed-Reality Kit for the Price of Lunch']], 'linkedin instagram'),
       person('Jonas Weber', 'practitioner', 'playful', 'physical', 'Jonas Weber here building toys that argue back. Find me by the demos',
         [['e08', 'Demo', 'Backchat: Toys That Argue Back']], 'linkedin instagram'),
       person('Farah Siddiqui', 'researcher', 'ai', 'access', 'I am Farah Siddiqui making voice assistants that understand stammered speech',
@@ -339,11 +339,11 @@
       person('Rosa Castellanos', 'researcher', 'privacy', 'society', 'Hello! I am Rosa Castellanos moderating the consent panel. Bring questions and rebuttals',
         [['e07', 'Panel moderator']], 'linkedin'),
       person('Marta Tavares', 'practitioner', 'social', 'design', 'I am Marta Tavares sharing power, not just sticky notes, with communities at CHI 27',
-        [['e05', 'Workshop organiser']], 'linkedin', 'The Neighbourhood Mapping Kit'),
+        [['e05', 'Workshop organizer']], 'linkedin', 'The Neighborhood Mapping Kit'),
       person('Olle Lindgren', 'researcher', 'society', 'dataviz', '',
         [['e24', 'Panel moderator']], 'linkedin'),
       person('Quentin Lemaire', 'educator', 'playful', 'design', 'Hi! Quentin Lemaire here teaching research with card decks, improv and toys',
-        [['e31', 'Workshop organiser']], 'linkedin instagram', 'A Card Deck for Awkward Questions'),
+        [['e31', 'Workshop organizer']], 'linkedin instagram', 'A Card Deck for Awkward Questions'),
       person('Hana Kimura', 'educator', 'edu', 'social', 'Hi! I am Hana Kimura hosting first-timers at CHI 27. Nobody knows anybody yet',
         [['e17', 'Meet-up host'], ['e23', 'Mentor']], 'linkedin'),
     ],

@@ -89,12 +89,12 @@
 
   /* ---------- who presents an event ----------
      Everyone in the gallery who lists the event, you included when you present there, and the people named in
-     the event's line ("Chair: S. Lindqvist", "Organisers: M. Tavares, J. Oyelaran", "Moderator: …", "Hosts: …"). A named
+     the event's line ("Chair: S. Lindqvist", "Organizers: M. Tavares, J. Oyelaran", "Moderator: …", "Hosts: …"). A named
      person who is not in the gallery gets a page of their own, set from the event's domain. */
-  const PART = { Chair: 'Session chair', 'General Chairs': 'General chair', Organisers: 'Workshop organiser', Moderator: 'Panel moderator', Hosts: 'Host', Host: 'Host' };
+  const PART = { Chair: 'Session chair', 'General Chairs': 'General chair', Organizers: 'Workshop organizer', Moderator: 'Panel moderator', Hosts: 'Host', Host: 'Host' };
   // the line may have several parts ("General Chairs: A. Moreau, K. Osei · Keynote speaker TBA"); only named roles count
   const namesIn = e => (e.people || '').split(/\s+·\s+/).flatMap(seg => {
-    const m = /^(Chair|General Chairs|Organisers|Moderator|Hosts|Host):\s*(.+)$/.exec(seg);
+    const m = /^(Chair|General Chairs|Organizers|Moderator|Hosts|Host):\s*(.+)$/.exec(seg);
     return m ? m[2].split(/\s*,\s*/).map(name => ({ name, part: PART[m[1]] })) : [];
   });
   const same = (a, b) => a.split(' ').pop() === b.split(' ').pop() && a[0] === b[0]; // "N. Okafor" is Ngozi Okafor
@@ -578,13 +578,13 @@
       <div class="gbar">
         <p class="lbl gbar__n" id="g-count" aria-live="polite">${countHTML(zoom >= GONE)}</p>
         <div class="gzoom" id="g-zoom">
-          <button class="gzoom__b" data-act="g-size" data-d="-1" aria-label="Fold the works back towards strips">${MINUS}</button>
+          <button class="gzoom__b" data-act="g-size" data-d="-1" aria-label="Fold the works back toward strips">${MINUS}</button>
           <input class="gzoom__r" id="g-range" type="range" min="0" max="1000" step="1" value="${Math.round(zoom * 1000)}" aria-label="From everyone as strips to the works">
-          <button class="gzoom__b" data-act="g-size" data-d="1" aria-label="Open the strips towards works">${A.G.plus}</button>
+          <button class="gzoom__b" data-act="g-size" data-d="1" aria-label="Open the strips toward works">${A.G.plus}</button>
         </div>
       </div>
       <div class="gfold" id="g-fold"><div class="gfold__in">
-        <p class="gallery__lede">Everyone at CHI 2027, A to Z, one strip each in the colour of their first interest. A wider strip is someone showing work: drag the slider and the works open up.</p>
+        <p class="gallery__lede">Everyone at CHI 2027, A to Z, one strip each in the color of their first interest. A wider strip is someone showing work: drag the slider and the works open up.</p>
         <div class="fchips" id="g-legend" role="toolbar" aria-label="Pick out one domain">
           ${CATS.map(c => `<button class="fchip${specCat === c.id ? ' is-on' : ''}" data-act="g-cat" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${specCat === c.id}">${A.icon(c.id)}${c.name}<em>${n[c.id] || 0}</em></button>`).join('')}
         </div>

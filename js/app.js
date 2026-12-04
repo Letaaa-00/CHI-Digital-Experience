@@ -57,6 +57,16 @@
       legend === true ? `<ul class="mix__legend">${PILLARS.map((pl, i) => `<li><i style="background:${pl.color}"></i>${pl.name}${noPct ? '' : `<b>${p[i]}%</b>`}</li>`).join('')}</ul>` : ''}${
       tip ? '<div class="mix__tip" hidden></div>' : ''}</div>`;
   }
+  // While the dot is dragged the bar under the triangle is updated in place: rebuilding it on every move
+  // made it blink for a frame.
+  function paintMix(host, mix) {
+    const bar = host.querySelector('.mix__bar'), s = mix[0] + mix[1] + mix[2] || 1;
+    if (!bar || !bar.dataset.live) { host.innerHTML = mixBar([1, 1, 1]); const b = host.querySelector('.mix__bar'); b.dataset.live = 1; }
+    host.querySelectorAll('.mix__bar span').forEach((sp, i) => {
+      const v = mix[i] / s;
+      sp.style.flex = String(v); sp.style.minWidth = v < 0.004 ? '0' : ''; sp.dataset.p = Math.round(v * 100);
+    });
+  }
   // the black box: over one colour for a pointer (x = where it is), or all three for keyboard focus
   const MixTip = {
     host: null, held: false,
@@ -581,7 +591,7 @@
         puck.style.background = FX.mixColor(UI.setup.mix);
         UI.setup.mix.forEach((v, i) => { $('#tri-p' + i).textContent = Math.round(v * 100) + '%'; });
         puck.setAttribute('aria-valuetext', PILLARS.map((p, i) => `${p.name} ${Math.round(UI.setup.mix[i] * 100)}%`).join(', '));
-        $('#trimix').innerHTML = mixBar(UI.setup.mix);
+        paintMix($('#trimix'), UI.setup.mix);
       };
       const setFrom = (clientX, clientY) => {
         const r = el.getBoundingClientRect();
@@ -1106,7 +1116,6 @@
       ${logo('#/home')}
       <p>${INFO.dates}<br>${INFO.venue}<br>${INFO.address}</p>
       <p class="lbl dim">CHI is sponsored by ACM SIGCHI.<br>Prototype — sessions, rooms and people are sample content.</p>
-      <p class="lbl"><a class="link" href="#/accessibility">Accessibility</a></p>
     </footer>`;
   }
 
@@ -1160,30 +1169,6 @@
   };
 
   /* ---------- 9. About ---------- */
-  // What this site does for accessibility, what it does not do yet, and how to tell us. Linked from every footer.
-  const Accessibility = {
-    html() {
-      return `${bar()}<section class="about stagger">
-        <p class="lbl">Accessibility</p>
-        <h1 class="display">Made for<br>everyone at CHI.</h1>
-        <p class="lede">We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
-
-        ${secHead('What works today')}
-        <ul class="kinds">
-          <li><b>Screen readers</b><span>Pages use headings, landmarks and labelled controls. Your creative badge is read as one sentence. Each page names itself in the browser tab, and focus moves to the new page when you go somewhere.</span></li>
-          <li><b>Keyboard</b><span>Everything can be used from the keyboard: Tab to move, Enter or Space to choose. On the map, the rooms of each level and the accessible route are also buttons. The interest triangle moves with the arrow keys, and its three corners are buttons.</span></li>
-          <li><b>Pictures</b><span>When you add work samples or interest images, you can describe each one. That description is what a screen reader reads.</span></li>
-          <li><b>Colour</b><span>Colour is never the only sign: every domain has its icon and name too. Small coloured text is lightened to stay readable.</span></li>
-          <li><b>Motion</b><span>If your device asks for reduced motion, animations are cut back.</span></li>
-          <li><b>Zoom</b><span>Pages can be zoomed to 200% and reflow on narrow screens.</span></li>
-        </ul>
-
-        ${secHead('At the conference')}
-        <p>Each session lists its access provision, such as live captions, ASL interpretation, transcripts or step-free access. The map shows the accessible route on every level.</p>
-      </section>${footer()}`;
-    },
-  };
-
   const About = {
     html() {
       return `${bar()}<section class="about stagger">
@@ -1193,16 +1178,27 @@
         <p>CHI 2027 comes to Pittsburgh — a city that moved from steel to culture and technology — under the theme <b>bridges</b>. The week brings together papers, posters, interactive demos, panels, workshops and meet-ups, all under one roof at the ${INFO.venue}, the first LEED-certified convention center in North America.</p>
 
         ${secHead('Three threads')}
-        <p>Everything at CHI pulls on three threads. They are also the three brand colours.</p>
+        <p>Everything at CHI pulls on three threads. They are also the three brand colors.</p>
         <ul class="pillars pillars--big">${PILLARS.map(p => `<li><i style="background:${p.color}"></i><b>${p.name}</b><span>${p.line}</span></li>`).join('')}</ul>
 
         ${secHead('Twelve domains')}
-        <p>Each domain is a different mix of the three threads — which is where its colour comes from. Tap one to see its events.</p>
+        <p>Each domain is a different mix of the three threads — which is where its color comes from. Tap one to see its events.</p>
         <div class="mixes">${CATS.map(c => `<button class="mixrow" style="--c:${c.color}" data-act="domain" data-cat="${c.id}">${icon(c.id)}<span><b>${c.name}</b>${mixBar(c.mix)}</span></button>`).join('')}</div>
 
         ${secHead('Ways to take part')}
         <ul class="kinds">${PROGRAMS.map(p => `<li><b>${p.name}</b><span>${p.short}</span></li>`).join('')}</ul>
         <p class="hint">Everything is open to attendees and visitors.</p>
+
+        ${secHead('Accessibility')}
+        <p>We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, and for the week to work for everyone who comes.</p>
+        <ul class="kinds">
+          <li><b>Screen readers</b><span>Works with VoiceOver and TalkBack. Pages, buttons, people and rooms all have names, and a creative badge is read as one sentence.</span></li>
+          <li><b>Pictures</b><span>When you add work samples or interest images, you can describe each one for people who can’t see it.</span></li>
+          <li><b>Color</b><span>Color is never the only sign: every domain has its icon and name too, and small colored text is lightened to stay readable.</span></li>
+          <li><b>Motion and zoom</b><span>Animations are cut back when your phone asks for reduced motion. Pages reflow when you zoom in or use larger text.</span></li>
+          <li><b>Keyboard</b><span>On a computer, everything works from the keyboard, the map and the interest triangle included.</span></li>
+          <li><b>At the conference</b><span>Each session lists its access provision, such as live captions, ASL interpretation or transcripts. The map shows the accessible route on every level.</span></li>
+        </ul>
 
         ${secHead('The venue')}
         <dl class="kv kv--stack">
@@ -1448,7 +1444,7 @@
   /* ======================================================================
      Router + actions
      ====================================================================== */
-  const SCREENS = { '': Landing, join: Join, setup: Setup, icon: Reveal, login: Login, dashboard: Dashboard, home: Home, events: Events, about: About, accessibility: Accessibility };
+  const SCREENS = { '': Landing, join: Join, setup: Setup, icon: Reveal, login: Login, dashboard: Dashboard, home: Home, events: Events, about: About, accessibility: About };   // an old link to #/accessibility opens About
   /* Scroll-linked reveals. As a section scrolls up from the bottom edge, its heading types out letter by letter
      and its content fades up; everything is fully shown by the time it reaches the middle of the screen.
      Each piece plays once: it never goes backwards, and once fully shown it stays shown, including when the
