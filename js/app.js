@@ -1180,9 +1180,6 @@
 
         ${secHead('At the conference')}
         <p>Each session lists its access provision, such as live captions, ASL interpretation, transcripts or step-free access. The map shows the accessible route on every level.</p>
-
-        ${secHead('Known limits')}
-        <p>The venue map and the Community Gallery are pictures first. The small dots and strips in them are below the usual size for a target; the same people and rooms can be reached through the room list, the person cards and the gallery's zoom slider.</p>
       </section>${footer()}`;
     },
   };
