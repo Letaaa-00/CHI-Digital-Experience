@@ -232,14 +232,14 @@
     if (sheetReturn && sheetReturn.focus && !now) sheetReturn.focus({ preventScroll: true });
   }
 
-  // The event sheet. Saving it to your schedule is the round button beside the title; below, Presenters Info
+  // The event sheet. Saving it to your schedule is the round button beside the title; below, Presenters info
   // (everyone presenting, chairing or hosting, in a list on a second screen of the same sheet, even when there is
   // only one) and the room on the map.
   const presentersOf = id => (window.APP.presentersOf ? window.APP.presentersOf(id) : []);
   function eventHTML(id) {
     const e = EVENT[id], c = CAT[e.cat], mine = presentingAt(id), who = presentersOf(id);
     const onMap = parts()[0] === 'map'; // already on the map: no need to send them there
-    const presBtn = who.length ? `<button class="btn btn--ghost" data-act="ev-pres" data-id="${id}">Presenters Info</button>` : '';
+    const presBtn = who.length ? `<button class="btn btn--ghost" data-act="ev-pres" data-id="${id}">Presenters info</button>` : '';
     return `<div class="evd" style="--c:${c.color}">
       <div class="evd__top"><div class="evd__ico">${icon(e.cat)}</div><p class="lbl">${TYPES[e.type]}<br><span>${c.name}</span></p></div>
       <div class="evd__head">
@@ -299,7 +299,7 @@
       <nav class="menu__nav">${NAV.map(([r, n], i) => `<a href="#/${r}" class="${cur === r ? 'is-cur' : ''}" style="--i:${i}"><b>${n}</b>${r === 'dashboard' && S.schedule.length ? `<em>${S.schedule.length}</em>` : ''}</a>`).join('')}</nav>
       <div class="menu__foot" style="--i:6">
         <p>${who}</p>
-        <div>${S.user ? `<button class="btn btn--ghost btn--sm" data-act="logout">Log out</button>` : `<button class="btn btn--primary btn--sm" data-go="join">Join Conference</button>`}
+        <div>${S.user ? `<button class="btn btn--ghost btn--sm" data-act="logout">Log out</button>` : `<button class="btn btn--primary btn--sm" data-go="join">Join conference</button>`}
         <button class="btn btn--text btn--sm" data-act="reset">Reset prototype</button></div>
       </div>`;
     menuEl.hidden = false;
@@ -461,7 +461,7 @@
           </dl>
           ${u ? `<button class="btn btn--primary" data-go="dashboard">Continue as ${esc(u.name.split(' ')[0])} ${G.arrow}</button>
                  <button class="btn btn--text" data-go="home">Go to the conference home</button>`
-              : `<button class="btn btn--primary" data-go="join">Join Conference ${G.arrow}</button>
+              : `<button class="btn btn--primary" data-go="join">Join conference ${G.arrow}</button>
                  <button class="btn btn--text" data-go="login">Already have an account? <u>Log in</u></button>`}
         </div>
       </section>`;
@@ -496,7 +496,7 @@
         <button class="role" data-act="mode" data-mode="visitor" style="--c:var(--r)">
           <span class="lbl">Visitor</span>
           <b>I’m a visitor.</b>
-          <span class="role__line">Explore talks, demos, meet-ups and receptions — all open to visitors.</span>
+          <span class="role__line">Explore talks, demos, meet-ups and receptions — open to all.</span>
           <span class="role__go">${G.arrow}</span>
         </button>
         <div class="join__guest">
@@ -654,7 +654,7 @@
   const Reveal = {
     html() {
       const u = S.user;
-      if (!u) return `<section class="reveal"><p class="lede">No badge yet.</p><button class="btn btn--primary" data-go="join">Join Conference</button></section>`;
+      if (!u) return `<section class="reveal"><p class="lede">No badge yet.</p><button class="btn btn--primary" data-go="join">Join conference</button></section>`;
       const [a, b] = interestsOf(u), p = CAT[a.id], s = CAT[b.id], onboard = !!UI.revealOnboard;
       const right = onboard ? '<button class="btn btn--text btn--sm reveal__retake" data-act="retake"><u>Retake</u></button>'
         : `<button class="iconbtn reveal__x" data-go="dashboard" aria-label="Close">${G.close}</button>`;
@@ -787,23 +787,23 @@
     html() {
       const u = S.user;
       // Profile: beside the heading, the pencil opens Edit Profile and the share button opens Ready to share;
-      // Preview Profile, under the badge, opens your own page in the Community Gallery
+      // Preview profile, under the badge, opens your own page in the Community Gallery
       return `${bar()}<section class="dash">
         <h1 class="sr-only">My Dashboard</h1>
         <div class="dash__side">
-        ${secHead('Profile', u ? `<span class="dash__tools"><button class="iconbtn dash__tool" id="dash-edit" data-act="cb-edit" aria-label="Edit Profile">${G.edit}</button><button class="iconbtn dash__tool" id="dash-share" data-act="share-open" aria-label="Share">${G.share}</button></span>` : '')}
+        ${secHead('Profile', u ? `<span class="dash__tools"><button class="iconbtn dash__tool" id="dash-edit" data-act="cb-edit" aria-label="Edit profile">${G.edit}</button><button class="iconbtn dash__tool" id="dash-share" data-act="share-open" aria-label="Share">${G.share}</button></span>` : '')}
         ${u ? `<div id="dash-profile">${Dashboard.badge()}</div>` : `<div class="guestcard">
             <p class="lbl">Guest mode</p>
             <h3>You’re browsing without a badge.</h3>
             <p>Create one to get your icon, matched events and — if you’re presenting — your slots.</p>
-            <button class="btn btn--primary" data-go="join">Join Conference ${G.arrow}</button>
+            <button class="btn btn--primary" data-go="join">Join conference ${G.arrow}</button>
           </div>`}
         </div>
         <div class="dash__main">
         ${u && S.mode !== 'visitor' ? secHead('My Presentations') + `<div id="dash-pres">${Dashboard.presHTML()}</div>` : ''}
         ${secHead('My Schedule', `<button class="link" data-go="events">Browse all</button>`)}
         <div id="dash-sched"></div>
-        ${secHead('Events that might interest you')}
+        ${secHead('Events That Might Interest You')}
         <div id="dash-recs">${Dashboard.recsHTML()}</div>
         </div>
         <p class="dash__end lbl dim">${INFO.dates} · ${INFO.venue}</p>
@@ -852,7 +852,7 @@
         </div>
       </div>
       <div class="dash__mix">${mixBar(u.mix, 'tip')}</div>
-      <div class="dash__preview"><button class="btn btn--ghost" data-go="gallery/person/me">Preview Profile</button></div>
+      <div class="dash__preview"><button class="btn btn--ghost" data-go="gallery/person/me">Preview profile</button></div>
       <div class="dash__ticket"><button class="btn btn--primary" data-act="ticket">${G.qr} Show my ticket</button></div>
       <div class="dash__actions"><button class="btn btn--text btn--sm" data-go="icon">Show my icon</button></div>`;
     },
@@ -895,7 +895,7 @@
         ${row('work', cr.images, Creative.MAX_IMAGES, `Work samples (${Creative.MAX_IMAGES} max)`, 'work sample')}
         ${row('personal', cr.personal, Creative.MAX_PERSONAL, `Interest images (${Creative.MAX_PERSONAL} max)`, 'interest image')}
         <hr class="cbe__hr">
-        <button class="cbe__pub" data-act="cb-public" role="switch" aria-checked="${!cr.hidden}"><span>Show Your Work to Public</span><i class="switch" aria-hidden="true"></i></button>
+        <button class="cbe__pub" data-act="cb-public" role="switch" aria-checked="${!cr.hidden}"><span>Show Your Work to the Public</span><i class="switch" aria-hidden="true"></i></button>
         ${main && !cr.hidden ? `<div class="cbe__field cbe__cover${UI.coverNew ? ' is-new' : ''}" id="cbe-cover"><span class="lbl"><span>Your main work</span><em>Gallery preview</em></span>
           <div class="cbe__tile"><span class="wtile wtile--demo" style="--k:${window.Works.scaleOf(main)}"><span class="wtile__in"><img class="art" src="${main}" alt="${esc(altOf(main) || 'Your main work')}"></span><span class="wtile__name" id="cbe-cover-name">${esc(u.name)}</span></span></div>
           <p class="cbe__note">This is how you show in the Community Gallery.</p></div>` : ''}
@@ -1078,7 +1078,7 @@
         </div>
 
         <div class="when">
-          <div><p class="lbl">When</p><p class="when__big">May 10–14</p><p class="dim">Monday to Friday, 2027</p></div>
+          <div><p class="lbl">When</p><p class="when__big">May 10–14</p><p class="dim">Monday through Friday, 2027</p></div>
           <div><p class="lbl">Where</p><p class="when__big">Pittsburgh</p><p class="dim">${INFO.venue}</p></div>
         </div>
         </div>
@@ -1100,11 +1100,11 @@
         <div class="progs">${PROGRAMS.map(p => {
           return `<details class="prog-row" name="prog">
             <summary><b>${p.name}</b><i></i></summary>
-            <div><p>${p.line}</p><button class="btn btn--ghost btn--sm" data-act="type" data-type="${p.type}">See ${p.name.toLowerCase()} ${G.arrow}</button></div>
+            <div><p>${p.line}</p><button class="btn btn--ghost btn--sm" data-act="type" data-type="${p.type}">See ${p.name} ${G.arrow}</button></div>
           </details>`;
         }).join('')}</div>
 
-        ${secHead('Browse by domain')}
+        ${secHead('Browse by Domain')}
         <div class="domains">${CATS.map(c => `<button class="domain" style="--c:${c.color}" data-act="domain" data-cat="${c.id}">${icon(c.id)}<span>${c.name}</span></button>`).join('')}</div>
 
         ${footer()}
@@ -1188,32 +1188,32 @@
         <p class="lede">The ACM CHI Conference on Human Factors in Computing Systems is the leading international conference on human–computer interaction.</p>
         <p>CHI 2027 comes to Pittsburgh — a city that moved from steel to culture and technology — under the theme <b>bridges</b>. The week brings together papers, posters, interactive demos, panels, workshops and meet-ups, all under one roof at the ${INFO.venue}, the first LEED-certified convention center in North America.</p>
 
-        ${secHead('Three threads')}
+        ${secHead('Three Threads')}
         <p>Everything at CHI pulls on three threads. They are also the three brand colors.</p>
         <ul class="pillars pillars--big">${PILLARS.map(p => `<li><i style="background:${p.color}"></i><b>${p.name}</b><span>${p.line}</span></li>`).join('')}</ul>
 
-        ${secHead('Twelve domains')}
+        ${secHead('Twelve Domains')}
         <p>Each domain is a different mix of the three threads — which is where its color comes from. Tap one to see its events.</p>
         <div class="mixes">${CATS.map(c => `<button class="mixrow" style="--c:${c.color}" data-act="domain" data-cat="${c.id}">${icon(c.id)}<span><b>${c.name}</b>${mixBar(c.mix)}</span></button>`).join('')}</div>
 
-        ${secHead('Ways to take part')}
+        ${secHead('Ways to Take Part')}
         <ul class="kinds">${PROGRAMS.map(p => `<li><b>${p.name}</b><span>${p.short}</span></li>`).join('')}</ul>
         <p class="hint">Everything is open to attendees and visitors.</p>
 
         ${secHead('Accessibility')}
-        <p>We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA, and for the week to work for everyone who comes.</p>
+        <p>We aim for this site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA, and for the week to work for everyone who comes.</p>
         <ul class="kinds">
-          <li><b>Screen readers</b><span>Works with VoiceOver and TalkBack. Pages, buttons, people and rooms all have names, and a creative badge is read as one sentence.</span></li>
+          <li><b>Screen Readers</b><span>Works with VoiceOver and TalkBack. Pages, buttons, people and rooms all have names, and a creative badge is read as one sentence.</span></li>
           <li><b>Pictures</b><span>When you add work samples or interest images, you can describe each one for people who can’t see it.</span></li>
           <li><b>Color</b><span>Color is never the only sign: every domain has its icon and name too, and small colored text is lightened to stay readable.</span></li>
-          <li><b>Motion and zoom</b><span>Animations are cut back when your phone asks for reduced motion. Pages reflow when you zoom in or use larger text.</span></li>
+          <li><b>Motion and Zoom</b><span>Animations are cut back when your phone asks for reduced motion. Pages reflow when you zoom in or use larger text.</span></li>
           <li><b>Keyboard</b><span>On a computer, everything works from the keyboard, the map and the interest triangle included.</span></li>
-          <li><b>At the conference</b><span>Each session lists its access provision, such as live captions, ASL interpretation or transcripts. The map shows the accessible route on every level.</span></li>
+          <li><b>At the Conference</b><span>Each session lists its access accommodations, such as live captions, ASL interpretation or transcripts. The map shows the accessible route on every level.</span></li>
         </ul>
 
-        ${secHead('The venue')}
+        ${secHead('The Venue')}
         <dl class="kv kv--stack">
-          <div><dt>Dates</dt><dd>${INFO.dates} · Monday to Friday</dd></div>
+          <div><dt>Dates</dt><dd>${INFO.dates} · Monday through Friday</dd></div>
           <div><dt>Venue</dt><dd>${INFO.venue}<br><span class="dim">${INFO.address}</span></dd></div>
           <div><dt>General chairs</dt><dd>Amy Ogan and Anind Dey</dd></div>
         </dl>
@@ -1252,14 +1252,14 @@
       const sec = id => () => { const body = $(id); return body ? [body.previousElementSibling, body] : []; };
       const n = ['', 'one', 'two', 'three'][ALSO_EVENTS] || ALSO_EVENTS;
       return [
-        { els: () => [$('#badge')], flip: false, twist: true, title: 'This is your badge',
+        { els: () => [$('#badge')], flip: false, twist: true, title: 'This Is Your Badge',
           text: `Your interest icons and your name. Save ${n} events from another area and its icon joins. Tap the badge to turn it over.` },
-        { els: () => [$('#dash-edit'), $('#badge')], flip: true, hint: true, title: 'The other side is yours',
+        { els: () => [$('#dash-edit'), $('#badge')], flip: true, hint: true, title: 'The Other Side Is Yours',
           text: 'Your creative badge. Tap the pencil to rewrite your sentence and add images of your work. The first one is your cover in the Community Gallery.' },
         $('#dash-pres') && { els: sec('#dash-pres'), list: true, title: 'My Presentations',
           text: myPresentations().length ? 'Your slots, rooms and what to prepare for each.' : 'Presenting a paper, poster or demo? Link your registration email and your slots show up here.' },
         { els: sec('#dash-sched'), list: true, title: 'My Schedule', text: 'Every event you save lands here, day by day.' },
-        { els: sec('#dash-recs'), list: true, title: 'Events that might interest you', text: 'Picked to match your interests. Tap + to save one.' },
+        { els: sec('#dash-recs'), list: true, title: 'Events That Might Interest You', text: 'Picked to match your interests. Tap + to save one.' },
       ].filter(Boolean);
     },
     // phones: the panel docks along an edge of the screen and the top bar is out of the way

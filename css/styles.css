@@ -128,8 +128,11 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .logo { display: inline-flex; align-items: flex-end; gap: 4px; text-decoration: none; line-height: 1; height: 24px; }
 .logo b { font-weight: 900; font-size: 25px; letter-spacing: -.04em; line-height: .88; }
 .logo span { font: 500 var(--fs-xs)/1 var(--sans); letter-spacing: .04em; padding-bottom: 1px; }
-.logo i { display: grid; gap: 2px; margin-left: 3px; align-self: center; }
-.logo s { width: 5px; height: 5px; display: block; }
+/* The three brand squares, stacked with no gap (as on the favicon) and as tall as the capitals of CHI, from
+   their tops down to the baseline. 25px Roboto Black has capitals 17.8px tall, so each square is 6px (whole
+   pixels keep the three equal); with CHI's line .88 tall, its baseline sits 2.5px above the logo's bottom. */
+.logo i { display: grid; margin: 0 0 2.5px 3px; align-self: flex-end; }
+.logo s { width: 6px; height: 6px; display: block; }
 .logo s:nth-child(1) { background: var(--g); } .logo s:nth-child(2) { background: var(--r); } .logo s:nth-child(3) { background: var(--b); }
 .burger { width: 44px; height: 44px; margin-right: -10px; display: grid; place-content: center; gap: 7px; }
 .burger i { display: block; width: 24px; height: 2px; background: #fff; transition: transform .35s var(--ease); }
@@ -349,6 +352,14 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .role__line { font-size: var(--fs-md); line-height: 1.35; color: var(--text-2); max-width: 26ch; }
 .role__go { position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: transform .3s var(--spring); }
 .role:hover .role__go { transform: translateX(4px); }
+/* The narrowest phones (under 360px): the line would run under the arrow, so the arrow moves up into the top
+   corner, as far in as it sits at the bottom, with the label centered on it; the line keeps its two lines.
+   On a short screen, where the card is no taller than what is in it, the title stays 12px clear of the arrow. */
+@media (max-width: 359px) {
+  .role__go { top: 16px; bottom: auto; }
+  .role .lbl { line-height: 40px; }
+  .role b { margin-top: 52px; }
+}
 .join__guest { margin: 4px var(--pad) 0; display: flex; justify-content: center; }
 .join__guest .btn--text { padding: 0 8px; }
 
@@ -582,7 +593,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .cbe__add { border: 1px dashed var(--line-2); display: grid; place-items: center; color: var(--text-2); transition: border-color .2s, color .2s; }
 .cbe__add:hover { border-color: #fff; color: #fff; }
 .cbe__note { font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
-/* Show Your Work to Public: the whole row is the switch. Off, an outlined track with a grey knob; on, a white
+/* Show Your Work to the Public: the whole row is the switch. Off, an outlined track with a grey knob; on, a white
    track with a black knob. */
 .cbe__pub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 48px; text-align: left; font-size: var(--fs-md); font-weight: 700; color: #fff; }
 .switch { position: relative; flex: none; width: 52px; height: 32px; border: 1px solid #7a7a7a; border-radius: 999px; background: var(--bg); transition: background .2s, border-color .2s; }

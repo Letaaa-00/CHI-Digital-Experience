@@ -13,7 +13,7 @@
   const CATS = [
     { id: 'ai',       name: 'AI + Human Interaction',            short: 'AI + HCI',            mix: [5, 65, 30] },
     { id: 'access',   name: 'Accessibility',                     short: 'Accessibility',       mix: [30, 15, 55] },
-    { id: 'health',   name: 'Health + Wellbeing',                short: 'Health',              mix: [20, 5, 75],  sym: true },
+    { id: 'health',   name: 'Health + Well-Being',               short: 'Health',              mix: [20, 5, 75],  sym: true },
     { id: 'edu',      name: 'Education',                         short: 'Education',           mix: [55, 20, 25], sym: true },
     { id: 'social',   name: 'Social Computing',                  short: 'Social Computing',    mix: [75, 5, 20],  sym: true },
     { id: 'design',   name: 'Design + Experience',               short: 'Design',              mix: [20, 45, 35] },
@@ -29,8 +29,8 @@
 
   const PILLARS = [
     { id: 'g', name: 'Communities',     color: BRAND.g, line: 'How people gather, organize and belong.' },
-    { id: 'r', name: 'New methods',     color: BRAND.r, line: 'New tools, techniques and ways of making.' },
-    { id: 'b', name: 'Human behaviors', color: BRAND.b, line: 'Why people do what they do with technology.' },
+    { id: 'r', name: 'New Methods',     color: BRAND.r, line: 'New tools, techniques and ways of making.' },
+    { id: 'b', name: 'Human Behaviors', color: BRAND.b, line: 'Why people do what they do with technology.' },
   ];
 
   const DAYS = [
@@ -39,7 +39,7 @@
 
   const TYPES = {
     papers: 'Paper Talk', keynote: 'Keynote', panel: 'Panel', workshop: 'Workshop', posters: 'Posters',
-    demos: 'Interactive Demos', meetup: 'Meet-up', social: 'Reception / Networking', mentoring: 'Student Mentoring',
+    demos: 'Interactive Demos', meetup: 'Meet-Up', social: 'Reception / Networking', mentoring: 'Student Mentoring',
   };
 
   // Verified activity types. All are open to attendees and visitors; Student Mentoring needs a separate application.
@@ -51,7 +51,7 @@
     { type: 'workshop',  name: 'Workshops',                short: 'Small, hands-on sessions on a focused theme.', line: 'Focused, hands-on sessions on an established or emerging research theme.' },
     { type: 'posters',   name: 'Posters',                  short: 'New work on boards, with the authors beside them.', line: 'Late-breaking work and shorter presentations of new ideas and findings.' },
     { type: 'demos',     name: 'Interactive Demos',        short: 'Research you can try with your own hands.', line: 'Research and technology in action — hands-on, creative and fun.' },
-    { type: 'meetup',    name: 'Meet-ups',                 short: 'Informal gatherings around a shared interest.', line: 'Birds-of-a-feather and meet-and-greets that grow community.' },
+    { type: 'meetup',    name: 'Meet-Ups',                 short: 'Informal gatherings around a shared interest.', line: 'Birds-of-a-feather and meet-and-greets that grow community.' },
     { type: 'social',    name: 'Receptions / Networking',  short: 'Receptions, the job fair and evening socials.', line: 'Receptions, the job fair and evening socials for meeting people across HCI.' },
     { type: 'mentoring', name: 'Student Mentoring',        short: 'Small-group mentoring for students. Apply separately.', line: 'Small-group mentoring for students with experienced researchers. Separate application required.', apply: true },
   ];
@@ -90,7 +90,7 @@
         { code: 'HALLS D–E', x: 26, y: 16, w: 68, h: 32, kind: 'hall', tall: 1.8 },
         { code: 'RIVERFRONT PLAZA', x: 26, y: 2, w: 92, h: 12, kind: 'outdoor' },
       ],
-      access: { x: 92.5, y: 15, where: 'East end of the passage by Halls D–E', note: 'Step-free entrance from the plaza and lifts to every level' } },
+      access: { x: 92.5, y: 15, where: 'East end of the passage by Halls D–E', note: 'Step-free entrance from the plaza and elevators to every level' } },
     { id: 'L2', name: 'Level 2', label: 'Exhibit level', plate: { x: 0, y: 0, w: 120, h: 50 },
       rooms: [
         { id: 'hallA', cap: 700, code: 'HALL A', name: 'Hall A · Posters', x: 2, y: 15, w: 37, h: 33, tall: 2.6 },
@@ -102,7 +102,7 @@
         { code: 'ESC', x: 26, y: 3.5, w: 5, h: 5, kind: 'core' },
         { code: 'ESC', x: 89, y: 3.5, w: 5, h: 5, kind: 'core' },
       ],
-      access: { x: 113.5, y: 9.5, where: 'East end of the concourse', note: 'Lifts to every level, and step-free routes into Halls A–C' } },
+      access: { x: 113.5, y: 9.5, where: 'East end of the concourse', note: 'Elevators to every level, and step-free routes into Halls A–C' } },
     { id: 'L3', name: 'Level 3', label: 'Ballroom level', plate: { x: 0, y: 0, w: 120, h: 50 },
       rooms: [
         { id: 'ballroom', cap: 3800, code: 'BALLROOM', name: 'Spirit of Pittsburgh Ballroom', x: 2, y: 11, w: 38, h: 23, tall: 1.9,
@@ -122,7 +122,7 @@
         { code: '331–338', x: 93, y: 27, w: 25, h: 7, kind: 'room' },
         { code: 'SOUTH TERRACE · GREEN ROOF', x: 2, y: 37, w: 116, h: 11, kind: 'outdoor' },
       ],
-      access: { x: 116, y: 24.5, where: 'East end of the corridor', note: 'Lifts to every level, and a step-free route along the corridor to rooms 301–338' } },
+      access: { x: 116, y: 24.5, where: 'East end of the corridor', note: 'Elevators to every level, and a step-free route along the corridor to rooms 301–338' } },
     { id: 'L4', name: 'Level 4', label: 'Upper meeting level', plate: { x: 28, y: 0, w: 92, h: 40 },
       rooms: [
         // open to the sky: only a low parapet
@@ -138,7 +138,7 @@
         { code: '406', x: 90, y: 19, w: 13.5, h: 19, kind: 'room', tall: 1.4 },  // 250-seat lecture halls
         { code: '407', x: 104.5, y: 19, w: 13.5, h: 19, kind: 'room', tall: 1.4 },
       ],
-      access: { x: 116, y: 16, where: 'East end of the corridor', note: 'Lifts to every level, and a step-free route along the corridor to rooms 401–407' } },
+      access: { x: 116, y: 16, where: 'East end of the corridor', note: 'Elevators to every level, and a step-free route along the corridor to rooms 401–407' } },
   ];
   const ROOM = {};
   FLOORS.forEach((f, i) => f.rooms.forEach(r => { r.floor = f.id; r.floorIndex = i; ROOM[r.id] = r; }));
@@ -149,13 +149,13 @@
     ['e01', 0, '08:30', '10:00', 'keynote', 'design', 'ballroom', 'Opening Plenary & Keynote: Bridges We Haven’t Built Yet', 'The chairs open CHI 2027, followed by a keynote on what it takes to connect research, practice and the public.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
     ['e02', 0, '11:15', '12:45', 'papers', 'ai', 'r301', 'Conversational Agents & Trust', 'Six papers on how people calibrate trust in assistants that talk back.', 'Chair: N. Okafor'],
     ['e03', 0, '11:15', '12:45', 'papers', 'access', 'r302', 'Accessible Navigation', 'Wayfinding, transit and maps designed with blind and low-vision travelers.', 'Chair: L. Haddad'],
-    ['e04', 0, '11:15', '12:45', 'papers', 'health', 'r303', 'Wellbeing at Work', 'Breaks, boundaries and burnout: technology in the working day.', 'Chair: S. Lindqvist'],
-    ['e05', 0, '14:15', '15:45', 'workshop', 'social', 'r401', 'Designing With Communities, Not For Them', 'A hands-on session on participatory methods that share power as well as sticky notes.', 'Organizers: M. Tavares, J. Oyelaran'],
+    ['e04', 0, '11:15', '12:45', 'papers', 'health', 'r303', 'Well-Being at Work', 'Breaks, boundaries and burnout: technology in the workday.', 'Chair: S. Lindqvist'],
+    ['e05', 0, '14:15', '15:45', 'workshop', 'social', 'r401', 'Designing with Communities, Not for Them', 'A hands-on session on participatory methods that share power as well as sticky notes.', 'Organizers: M. Tavares, J. Oyelaran'],
     ['e06', 0, '14:15', '15:45', 'papers', 'dataviz', 'r304', 'Visualization for the Public', 'Charts in newsrooms, museums and city halls — and how people really read them.', 'Chair: H. Brandt'],
-    ['e07', 0, '16:30', '18:00', 'panel', 'privacy', 'ballroom', 'Who Owns the Interaction? AI, Agency & Consent', 'Researchers, designers and policy folk argue it out. Bring questions and rebuttals.', 'Moderator: R. Castellanos'],
+    ['e07', 0, '16:30', '18:00', 'panel', 'privacy', 'ballroom', 'Who Owns the Interaction? AI, Agency & Consent', 'Researchers, designers and policy folks argue it out. Bring questions and rebuttals.', 'Moderator: R. Castellanos'],
     ['e08', 0, '18:00', '20:00', 'demos', 'playful', 'hallB', 'Reception: Demos, Exhibits, Food & Drinks', 'Try this year’s interactive demos with a drink in hand. Everything is meant to be touched.', '60+ demo teams'],
 
-    ['e09', 1, '09:00', '10:30', 'papers', 'edu', 'r301', 'Learning With AI Tutors', 'What helps, what hinders and what students do when nobody is looking.', 'Chair: P. Ramanathan'],
+    ['e09', 1, '09:00', '10:30', 'papers', 'edu', 'r301', 'Learning with AI Tutors', 'What helps, what hinders and what students do when nobody is looking.', 'Chair: P. Ramanathan'],
     ['e10', 1, '09:00', '10:30', 'papers', 'physical', 'r304', 'Hands, Skin & Haptics', 'New actuators and the sensations they make possible.', 'Chair: K. Ishida'],
     ['e11', 1, '11:15', '12:45', 'papers', 'physical', 'r304', 'Wearables & E-Textiles', 'Knitted, woven and stitched interfaces that live on the body.', 'Chair: D. Achterberg'],
     ['e12', 1, '11:15', '12:45', 'papers', 'social', 'r302', 'Moderation & Online Communities', 'Volunteer moderators, community norms and the tools between them.', 'Chair: A. Mbeki'],
@@ -190,7 +190,7 @@
     ['e36', 4, '09:00', '10:30', 'papers', 'playful', 'r305', 'Embodied Play', 'Moving bodies, shared spaces and games without screens.', 'Chair: R. Halloran'],
     ['e37', 4, '11:15', '12:45', 'papers', 'health', 'r303', 'Health Tracking & Self-Care', 'Living with data about your own body.', 'Chair: M. Eze'],
     ['e38', 4, '11:15', '12:45', 'papers', 'spatial', 'r302', 'AR for Collaboration', 'Shared views, remote hands and co-located teams.', 'Chair: S. Kowalczyk'],
-    ['e39', 4, '13:15', '15:00', 'keynote', 'society', 'ballroom', 'Keynote & Closing Plenary', 'A closing keynote, awards and the hand-over to CHI 2028.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
+    ['e39', 4, '13:15', '15:00', 'keynote', 'society', 'ballroom', 'Keynote & Closing Plenary', 'A closing keynote, awards and the handoff to CHI 2028.', 'General Chairs: A. Moreau, K. Osei · Keynote speaker TBA'],
   ];
   const APPLY = new Set(PROGRAMS.filter(p => p.apply).map(p => p.type));
   // Access support at each session (sample, set by kind of session and room; A11Y_EVENT puts one event's own first).
@@ -225,8 +225,8 @@
           title: 'Soft Signals: Knitted Haptic Sleeves for Remote Co-Presence',
           needs: ['10-minute talk + 3 minutes of Q&A', 'Upload slides (16:9, PDF or PPTX) by May 3', 'Meet your session chair in the room 15 minutes early', 'Caption any video and describe key figures aloud'] },
         { id: 'p2', kind: 'Demo', event: 'e08', slot: '18:00 – 20:00 · Booth D-14',
-          title: 'Soft Signals — try the sleeve',
-          needs: ['Set-up window: Monday 14:00 – 17:00, Hall B', 'One table (180 × 75 cm) and two power outlets provided', 'Keep the booth staffed for the whole reception', 'Tear-down by Tuesday 10:00'] },
+          title: 'Soft Signals — Try the Sleeve',
+          needs: ['Setup window: Monday 14:00 – 17:00, Hall B', 'One table (180 × 75 cm) and two power outlets provided', 'Keep the booth staffed for the whole reception', 'Teardown by Tuesday 10:00'] },
       ],
     },
     'sam.okonkwo@example.org': {
@@ -305,9 +305,9 @@
       person('Ngozi Okafor', 'researcher', 'ai', 'social', 'Hello, I am Ngozi Okafor asking when people should trust a machine that talks back',
         [['e02', 'Session chair']], 'linkedin', 'Trust, Week by Week: A Diary Study of Talking Assistants'),
       person('Leila Haddad', 'researcher', 'access', 'spatial', 'I am Leila Haddad building transit maps you can hear, with blind travelers, for CHI 27',
-        [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding With Blind Travelers']], 'linkedin'),
+        [['e03', 'Paper', 'Maps You Can Hear: Co-Designing Transit Wayfinding with Blind Travelers']], 'linkedin'),
       person('Kenji Ishida', 'researcher', 'physical', 'spatial', 'Hi! Kenji Ishida here making skin feel things that are not there at CHI 27',
-        [['e10', 'Paper', 'Phantom Textures: Rendering Roughness With Mid-Air Ultrasound']], 'linkedin instagram'),
+        [['e10', 'Paper', 'Phantom Textures: Rendering Roughness with Mid-Air Ultrasound']], 'linkedin instagram'),
       person('Chipo Dlamini', 'practitioner', 'ai', 'design', 'I am Chipo Dlamini drawing with machines and arguing about who holds the pen',
         [['e18', 'Paper', 'Whose Line Is It? Authorship in Human–AI Drawing']], 'linkedin instagram'),
       person('Grace Adeyemi', 'researcher', 'health', 'social', 'Hi! I am Grace Adeyemi studying peer support, self-tracking and the limits of an app',
@@ -331,7 +331,7 @@
       person('Tomás Vega', 'student', 'dataviz', 'ai', 'I am Tomás Vega charting how newsrooms draw uncertainty at CHI 27',
         [['e25', 'Poster', 'Maybe, Probably, Likely: How Newsrooms Draw Uncertainty']], 'linkedin'),
       person('Aroha Ngata', 'practitioner', 'access', 'design', 'Hi! I am Aroha Ngata designing with elders, not for them',
-        [['e14', 'Poster', 'With, Not For: Co-Design Evenings With Elders']], 'linkedin'),
+        [['e14', 'Poster', 'With, Not For: Co-Design Evenings with Elders']], 'linkedin'),
       person('Bruna Ferreira', 'practitioner', 'spatial', 'ai', 'Hi! I am Bruna Ferreira prototyping mixed reality with cardboard and phones at CHI 27',
         [['e15', 'Workshop organizer'], ['e41', 'Demo', 'Cardboard XR: A Mixed-Reality Kit for the Price of Lunch']], 'linkedin instagram'),
       person('Jonas Weber', 'practitioner', 'playful', 'physical', 'Jonas Weber here building toys that argue back. Find me by the demos',
@@ -380,10 +380,10 @@
   const SHARE = { ai: 16, design: 12, health: 10, social: 9, access: 8, society: 8, edu: 7, dataviz: 7, physical: 6, spatial: 6, privacy: 6, playful: 5 };
   const CROWD_WORKS = {
     ai: ['Prompt Diaries', 'A Chatbot That Says No'], access: ['A Tactile Transit Map', 'Captions You Can Feel'],
-    health: ['Sleep, Drawn by Hand', 'The Waiting Room Radio'], edu: ['Homework With a Robot', 'A Classroom Without Screens'],
+    health: ['Sleep, Drawn by Hand', 'The Waiting Room Radio'], edu: ['Homework with a Robot', 'A Classroom Without Screens'],
     social: ['A Forum’s First Year', 'Group Chat Etiquette, Illustrated'], design: ['Forty Chairs for Waiting', 'Interfaces for Slow Days'],
     physical: ['Woven Switches', 'A Glove That Remembers'], spatial: ['A Room Inside a Phone', 'Signs That Follow You'],
-    dataviz: ['One Year of Buses', 'Rain, Counted'], playful: ['Tag, With Drones', 'Board Games for Meetings'],
+    dataviz: ['One Year of Buses', 'Rain, Counted'], playful: ['Tag, with Drones', 'Board Games for Meetings'],
     privacy: ['Cookie Banner Bingo', 'Who Reads the Terms?'], society: ['The Repair Café Ledger', 'Low-Power Websites'],
   };
   GALLERY.crowd = (function (n) {

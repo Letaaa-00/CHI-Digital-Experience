@@ -642,7 +642,7 @@
       ${p.at.length ? `<h2 class="lbl gpage__h">At CHI 2027</h2><div class="gats">${p.at.map(atRow).join('')}</div>` : ''}
       <h2 class="lbl gpage__h">${p.me ? 'Your links' : 'Find ' + esc(first) + ' on'}</h2>
       <div class="glinks">${linksHTML(p)}</div>
-      ${p.me ? `<button class="btn btn--primary gpage__edit" data-act="cb-edit">${A.G.edit} Edit Profile</button>` : ''}`;
+      ${p.me ? `<button class="btn btn--primary gpage__edit" data-act="cb-edit">${A.G.edit} Edit profile</button>` : ''}`;
   }
   function personPage(p) {
     const key = 'p:' + p.id, first = p.name.split(' ')[0];

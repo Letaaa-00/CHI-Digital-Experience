@@ -5,7 +5,7 @@
      - both badges side by side, the simple badge and the creative badge, each alone with nothing around it,
        just as Download saves it: the chosen one in the middle and the other beside it, to swipe to or click;
      - Download: a PNG of the chosen badge and nothing else, big enough to print and wear;
-     - Copy Link: the address of their profile in the Community Gallery.
+     - Copy link: the address of their profile in the Community Gallery.
 
    The pictures are drawn on a canvas: the creative badge by creative.js (Creative.paint), the simple badge
    here (front), following the .badge rules in styles.css. Nothing is uploaded anywhere: the picture is made
@@ -128,12 +128,12 @@
   /* ---------- the screen ---------- */
   function html() {
     return `<div class="share" data-kind="${st.kind}">
-      <h2>Ready to share</h2>
+      <h2>Ready to Share</h2>
       <p class="share__lede">Save a badge as an image, or send people to your profile.</p>
       <div class="share__rail" id="share-rail" role="group" aria-label="Your badges">${KINDS.map(([k, name]) => `<button class="share__card${k === st.kind ? ' is-on' : ''}" data-act="share-kind" data-kind="${k}" aria-pressed="${k === st.kind}" aria-label="${name}"><canvas width="73" height="100"></canvas></button>`).join('')}</div>
       <div class="share__acts">
         <button class="btn btn--primary" data-act="share-save">${DOWN} Download<span class="sr-only" id="share-side"> the ${sideName(st.kind)}</span></button>
-        <button class="btn btn--ghost" data-act="share-copy">${LINK} Copy Link</button>
+        <button class="btn btn--ghost" data-act="share-copy">${LINK} Copy link</button>
       </div>
     </div>`;
   }

@@ -196,7 +196,7 @@
       // on a first visit the controls stay out of sight until the arrival animation has settled into the plan
       return `<section class="map${A.seen('map') ? '' : ' is-first'}" id="map" data-view="2d" aria-label="Venue map">
         ${A.bar({ cls: 'bar--float' })}
-        <h1 class="sr-only">Venue map</h1>
+        <h1 class="sr-only">Venue Map</h1>
         <div class="fp" id="fp">
           <svg class="fp__svg" id="fpsvg" aria-hidden="true"></svg>
           <div class="fp__people" id="fppl">
@@ -673,7 +673,7 @@
       if (st.pick) { st.pick = null; R && R.redraw(); }
       card.style.setProperty('--c', '#fff');
       card.classList.remove('is-room', 'is-stack'); card.classList.add('is-access');
-      card.innerHTML = `<span class="pcard__ico pcard__ico--access"><svg viewBox="0 0 24 24" aria-hidden="true">${ACCESS}</svg></span><div class="pcard__t"><b>Accessible route</b><span class="lbl">${f.name} · ${A.esc(f.access.where)}</span><span class="pcard__note">${A.esc(f.access.note)}</span></div>${closeBtn}`;
+      card.innerHTML = `<span class="pcard__ico pcard__ico--access"><svg viewBox="0 0 24 24" aria-hidden="true">${ACCESS}</svg></span><div class="pcard__t"><b>Accessible Route</b><span class="lbl">${f.name} · ${A.esc(f.access.where)}</span><span class="pcard__note">${A.esc(f.access.note)}</span></div>${closeBtn}`;
       card.hidden = false; if (R) R.card = 'access';
       card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
       cardFocus(e);
