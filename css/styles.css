@@ -104,6 +104,9 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .btn--primary.is-on { background: var(--g); }
 .btn--ghost { border: 1px solid var(--line-2); color: #fff; }
 .btn--ghost:hover { border-color: #fff; }
+/* a white line on black (the icon page's Retake) */
+.btn--line { background: #000; border: 1px solid #fff; color: #fff; }
+@media (hover: hover) { .btn--line:hover { background: #fff; color: #000; } }
 .btn--text { min-height: 44px; font-weight: 400; font-size: var(--fs-sm); color: var(--text-2); }
 .btn--text u { color: #fff; text-underline-offset: 3px; }
 .btn--sm { min-height: 44px; padding: 0 18px; font-size: var(--fs-sm); }
@@ -407,6 +410,9 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .reveal > .lede { padding: 80px var(--pad) 20px; }
 /* phones: the icon takes only the height left over, so the result (even a two-line name) and the next-step button fit on one screen */
 .reveal__stage { position: relative; display: block; flex: 1 1 0; min-height: 112px; width: 100%; margin: 8px 0 20px; container-type: size; }
+/* the close x: its drawn lines end on the page's edge line, where the menu button's do on other pages */
+.reveal__x { margin: 0 -16px 0 0; }
+/* straight after the questions the top right is Retake, a link, instead */
 .reveal__retake { margin-right: -12px; }
 .reveal__stage canvas, .reveal__svg { position: absolute; inset: 0; margin: auto; width: min(68vw, 290px, 100cqh); height: min(68vw, 290px, 100cqh); }
 .reveal__svg { color: var(--c); opacity: 0; transform: scale(.985); transition: opacity .3s, transform .6s var(--spring); }
@@ -445,7 +451,11 @@ p, li, dd, figcaption { text-wrap: pretty; }
    Dashboard
    ====================================================================== */
 .dash { padding-bottom: 40px; }
-.dash__side .sec-h { padding-top: 26px; }
+.dash__side .sec-h { padding-top: 26px; align-items: center; }
+/* Edit Profile: the pencil, in a round button just beside the Profile heading */
+.dash__side .sec-h h2 { flex: none; }
+.dash__pen { margin: 0; border: 1px solid var(--line-2); }
+.dash__pen:hover { border-color: #fff; }
 /* Badge — a quiet front (labels, interest icons, name) and the creative collage on its back; a click flips it.
    Sizes inside use cqw so the card scales as one piece. */
 .badge { position: relative; margin: 0 var(--pad); aspect-ratio: .73; container-type: inline-size; perspective: 1500px; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: rise .6s var(--ease) both; }
@@ -532,7 +542,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
   .app > .bar { transition: opacity .25s; }
   .app.is-touring > .bar { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 }
-/* during the tour the Edit Profile button pulses, so the eye lands on it */
+/* during the tour the pencil (Edit Profile) pulses, so the eye lands on it */
 #dash-edit.is-hint { border-color: #fff; animation: hint 1.4s ease-out infinite; }
 @keyframes hint { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); } to { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); } }
 
@@ -569,6 +579,15 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .cbe__add { border: 1px dashed var(--line-2); display: grid; place-items: center; color: var(--text-2); transition: border-color .2s, color .2s; }
 .cbe__add:hover { border-color: #fff; color: #fff; }
 .cbe__note { font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
+/* Show Your Work to Public: the whole row is the switch. Off, an outlined track with a grey knob; on, a white
+   track with a black knob. */
+.cbe__pub { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 48px; text-align: left; font-size: var(--fs-md); font-weight: 700; color: #fff; }
+.switch { position: relative; flex: none; width: 52px; height: 32px; border: 1px solid #7a7a7a; border-radius: 999px; background: var(--bg); transition: background .2s, border-color .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #7a7a7a; transition: transform .25s var(--ease), background .2s; }
+.cbe__pub[aria-checked="true"] .switch { background: #fff; border-color: #fff; }
+.cbe__pub[aria-checked="true"] .switch::after { transform: translateX(20px); background: #000; }
+.cbe__pub:focus-visible { outline: 0; }
+.cbe__pub:focus-visible .switch { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #fff; }
 /* your main work, as the Community Gallery shows it: it arrives when the first work sample does */
 .cbe__cover.is-new { animation: rise .7s var(--ease) both; }
 .cbe__tile { display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); }
@@ -611,9 +630,8 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .share__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .share__foot .btn--text { padding: 0 4px; }
 .dash__mix { padding: 16px var(--pad) 0; }
-.dash__edit { padding: 18px var(--pad) 0; }
-.dash__edit .btn, .dash__ticket .btn { width: 100%; }
-.dash__edit .g { width: 18px; height: 18px; }
+.dash__preview { padding: 18px var(--pad) 0; }
+.dash__preview .btn, .dash__ticket .btn { width: 100%; }
 .dash__ticket { padding: 10px var(--pad) 0; }
 .dash__ticket .g { width: 22px; height: 22px; }
 .dash__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px var(--pad) 0; align-items: center; justify-content: center; }
@@ -1036,7 +1054,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 
   /* dashboard */
   .dash__side .badge { max-width: 420px; }
-  .dash__mix, .dash__actions, .dash__edit, .dash__ticket { max-width: calc(420px + var(--pad) * 2); }
+  .dash__mix, .dash__actions, .dash__preview, .dash__ticket { max-width: calc(420px + var(--pad) * 2); }
   #dash-pres { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; padding: 0 var(--pad); align-items: start; }
   #dash-pres > * { margin: 0; }
   .recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); overflow: visible; }
@@ -1118,7 +1136,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
   .dash > * { --pad: 0px; }
   .dash__side { position: sticky; top: 68px; max-height: calc(100dvh - 68px); overflow-y: auto; scrollbar-width: none; padding-bottom: 24px; }
   .dash__side::-webkit-scrollbar { display: none; }
-  .dash__side .badge, .dash__mix, .dash__actions, .dash__edit, .dash__ticket { max-width: none; }
+  .dash__side .badge, .dash__mix, .dash__actions, .dash__preview, .dash__ticket { max-width: none; }
   .dash__main .sec-h:first-child { padding-top: 26px; }
   .dash__end { grid-column: 1 / -1; }
 
@@ -1159,7 +1177,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
   .reveal__second { grid-row: 5; margin-top: 32px; }
   .reveal__mix { grid-row: 6; padding: 20px 0 0; }
   .reveal__foot { grid-row: 7; padding: 0; margin-top: 36px; justify-items: start; }
-  .reveal__foot .btn--primary { min-width: 300px; }
+  .reveal__foot .btn { min-width: 300px; }
 
   /* map */
   .seg { top: 84px; }
@@ -1281,9 +1299,6 @@ svg.art--h { width: auto; height: 100%; }
 .spec__tip .lbl { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
 .spec__tip .lbl i { flex: none; width: 8px; height: 8px; background: var(--c); }
 @media (hover: hover) { .spec__tip:hover b { text-decoration: underline; text-underline-offset: 3px; } }
-.spec__hint { padding: 0 var(--pad); }
-.if-touch { display: none; }
-@media (hover: none) { .if-hover { display: none; } .if-touch { display: inline; } }
 
 /* The works, over the rows. gallery.js sets where each one is and how large: the box of its maker's strip with
    the slider at its smallest, its square in the grid at its largest. In between it is a window on the picture,

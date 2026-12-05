@@ -127,7 +127,8 @@
 
   /* ---------- the screen ---------- */
   function html() {
-    const u = A.state().user, cr = A.creativeOf(u), ints = A.interestsOf(u), gs = grounds(), main = cr.images[0];
+    // the profile card shows what the gallery shows: no work when "Show Your Work to Public" is off
+    const u = A.state().user, cr = A.creativeOf(u), ints = A.interestsOf(u), gs = grounds(), main = cr.hidden ? '' : cr.images[0];
     const canSend = !!(navigator.share && navigator.canShare && window.File);
     st.ground = Math.min(st.ground, gs.length - 1);
     return `<div class="share" data-kind="${st.kind}">
@@ -146,7 +147,7 @@
         <span class="share__who"><b>${esc(u.name)}</b><span>${esc(subLine(u))}</span><span class="share__bio">${esc(Creative.bioText(u, ints))}</span></span>
         <span class="share__go">${A.G.arrow}</span>
       </a>
-      <p class="share__note">${main ? 'Your main work is your cover in the Community Gallery.' : 'Add a work sample and it becomes your cover in the Community Gallery.'}</p>
+      <p class="share__note">${cr.hidden ? 'Your work is hidden from the Community Gallery.' : main ? 'Your main work is your cover in the Community Gallery.' : 'Add a work sample and it becomes your cover in the Community Gallery.'}</p>
       <div class="share__foot">
         <button class="btn btn--ghost btn--sm" data-act="share-copy">${LINK} Copy profile link</button>
         <button class="btn btn--text btn--sm" data-act="share-edit"><u>Keep editing</u></button>

@@ -49,16 +49,16 @@
 
   /* ---------- who is in the gallery ---------- */
   // the person using the app, in the same shape as the sample people. Their work samples are the pictures they
-  // uploaded; the first is their main work.
+  // uploaded; the first is their main work. With "Show Your Work to Public" off they show none of them (hides).
   function me() {
     const u = A.state().user;
     if (!u) return null;
-    const pres = u.presenter && PRESENTERS[u.email] ? PRESENTERS[u.email] : null, cr = A.creativeOf(u);
+    const pres = u.presenter && PRESENTERS[u.email] ? PRESENTERS[u.email] : null, cr = A.creativeOf(u), shown = !cr.hidden;
     return {
       id: 'me', me: true, name: u.name, role: u.role, org: u.org || '', ints: A.interestsOf(u).map(x => x.id), links: u.links || {},
       at: pres ? pres.presentations.map(p => ({ event: p.event, part: p.kind, title: p.title })) : [],
       twin: pres ? pres.name : null, // a sample presenter account is not listed a second time under its own name
-      works: cr.images.slice(), img: cr.images[0] || '', work: '',
+      works: shown ? cr.images.slice() : [], img: shown ? cr.images[0] || '' : '', work: '', hides: !shown,
     };
   }
   // the people with a page that says what they are at CHI for: you, and the gallery's own
@@ -156,7 +156,8 @@
      and then open there like shutters, each onto its maker's main work. At 1 only the works are left.
      (One movement at a time, and each work in the square nearest its strip, so that nothing passes over
      anything else: see seat.) */
-  let zoom = 1;        // where the slider stands: 0 is everyone as strips, 1 is the works
+  let zoom = 1;        // where the slider stands: 0 is everyone as strips, 1 is the works (where it starts again
+                       // whenever the gallery has been left for another page)
   let specSel = null;  // over the strips: whose name is showing
   let specCat = null;  // the one domain picked out in the key, if any
   let live = null;     // the People view while it is on screen: what the buttons and the key act on
@@ -166,7 +167,7 @@
   const byName = (a, b) => collate.compare(a.name, b.name) || (a.id < b.id ? -1 : 1);
   const initial = p => (p.name.normalize('NFD')[0] || '#').toUpperCase();
   const roster = () => everyone().sort(byName); // everyone, A to Z: the order of the strips
-  const slot = p => hasWork(p) || !!p.me;       // has a square among the works: a work, or (you) the place for one
+  const slot = p => hasWork(p) || (!!p.me && !p.hides); // has a square among the works: a work, or (you) the place for one
   const units = p => (hasWork(p) ? 4 : 1);      // how wide a strip is, in thin strips
   const lerp = (a, b, t) => a + (b - a) * t;
   const ramp = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))); // 0 up to a, 1 from b on
@@ -221,7 +222,7 @@
     const box = $('#spec');
     if (!box) return () => {};
     const rowsEl = $('#g-rows'), tilesEl = $('#g-tiles'), tip = $('#spec-tip'), pin = $('#spec-pin');
-    const fold = $('#g-fold'), hint = $('#g-hint'), count = $('#g-count'), range = $('#g-range');
+    const fold = $('#g-fold'), count = $('#g-count'), range = $('#g-range');
     const [less, more] = $$('#g-zoom .gzoom__b');
     let W = 0, HS = 0, HG = 0, cell = 1, stripH = 48, foldH = 0;
     let T = [];        // the works: { el, id, s: the box of its maker's strip, g: its square in the grid }
@@ -282,10 +283,9 @@
         st.width = r.w.toFixed(2) + 'px';
         st.height = r.h.toFixed(2) + 'px';
       });
-      // what belongs to the strips alone folds away as they open: the key, the hint, the name
+      // what belongs to the strips alone folds away as they open: the key and the name
       const f = ramp(a, 0, 0.5), seen = 1 - ramp(a, 0, 0.3);
       if (fold) { fold.style.height = f > 0 ? (foldH * (1 - f)).toFixed(1) + 'px' : ''; fold.style.opacity = seen.toFixed(3); fold.style.visibility = f < 1 ? '' : 'hidden'; }
-      if (hint) { hint.style.opacity = seen.toFixed(3); hint.style.visibility = seen > 0 ? '' : 'hidden'; }
       // the name stays with a strip that becomes a work while it slides into its column, and goes as the rows
       // close up (there is no room over the first row of the grid); over anyone else it goes when they do
       const named = at && at.t ? 1 - ramp(a, LINED, NAMES) : fade;
@@ -584,7 +584,7 @@
         </div>
       </div>
       <div class="gfold" id="g-fold"><div class="gfold__in">
-        <p class="gallery__lede">Everyone at CHI 2027, A to Z, one strip each in the color of their first interest. A wider strip is someone showing work: drag the slider and the works open up.</p>
+        <p class="gallery__lede">Meet your people and their works at CHI 2027. A wider strip is someone showing work.</p>
         <div class="fchips" id="g-legend" role="toolbar" aria-label="Pick out one domain">
           ${CATS.map(c => `<button class="fchip${specCat === c.id ? ' is-on' : ''}" data-act="g-cat" data-cat="${c.id}" style="--c:${c.color}" aria-pressed="${specCat === c.id}">${A.icon(c.id)}${c.name}<em>${n[c.id] || 0}</em></button>`).join('')}
         </div>
@@ -594,7 +594,6 @@
         <div class="spec__tiles" id="g-tiles"></div>
         <span class="spec__pin" id="spec-pin" hidden></span><a class="spec__tip" id="spec-tip" tabindex="-1" hidden></a>
       </div>
-      <p class="hint spec__hint" id="g-hint"><span class="if-hover">Point at a strip to see who it is; click to open their profile.</span><span class="if-touch">Touch a strip, or slide along a row, to see who it is. Tap the name to open their profile.</span></p>
       ${A.footer()}
     </section>`;
   }
@@ -704,6 +703,12 @@
         if (/^gallery\/(person|group)\//.test(A.prevRoute ? A.prevRoute() : '')) app.scrollTop = kept[view] || 0;
         off.push(() => { kept[view] = app.scrollTop; });
       }
+      // Off to a page outside the gallery: the next visit starts afresh, on the works, with nobody picked out.
+      // (Its own tabs and the pages of people and groups keep everything as it was, for the way back.)
+      off.push(() => {
+        if (/^#\/gallery(\/|$)/.test(location.hash)) return;
+        zoom = 1; specCat = null; specSel = null; kept.people = kept.groups = 0;
+      });
 
       // whatever shows the person using the app keeps up while they edit their profile in the sheet over it
       const onProfile = () => {

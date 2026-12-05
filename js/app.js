@@ -360,7 +360,8 @@
     // descriptions of pictures that have been removed are dropped
     const alts = {}, had = c.alts && typeof c.alts === 'object' ? c.alts : {};
     images.concat(personal).forEach(src => { const k = imgKey(src); if (typeof had[k] === 'string' && had[k].trim()) alts[k] = had[k].slice(0, ALT_MAX); });
-    u.creative = { v: 2, bio: c.v === 2 && typeof c.bio === 'string' ? c.bio : '', seed: c.seed || 1 + (h % 900), images, personal, alts };
+    // hidden: "Show Your Work to Public" is off, so the Community Gallery shows none of their work samples
+    u.creative = { v: 2, bio: c.v === 2 && typeof c.bio === 'string' ? c.bio : '', seed: c.seed || 1 + (h % 900), images, personal, alts, hidden: c.hidden === true };
     return u.creative;
   }
   // A short, stable key for an uploaded picture (a data: URL), so its description follows it when pictures move.
@@ -637,21 +638,27 @@
       if (pres) pres.presentations.forEach(p => { if (!inSched(p.event)) S.schedule.push(p.event); });
       save();
       UI.setup = newSetup();
-      UI.revealPlay = true; // fresh answers: the icon page plays its reveal once
+      UI.revealPlay = true;    // fresh answers: the icon page plays its reveal once
+      UI.revealOnboard = true; // and, as the end of the questions, leads on to the dashboard
       go('icon');
     },
   };
 
   /* ---------- 4. Icon reveal ----------
      Straight after the questions (first time or a retake) the icon assembles itself. Opened any other way,
-     such as "Show my icon" on the dashboard, the page simply shows the result; tapping the icon replays it. */
+     such as "Show my icon" on the dashboard, the page simply shows the result; tapping the icon replays it.
+     The way on differs too. After the questions it is the end of the onboarding: Retake is a link at the top
+     and the white button goes on to the dashboard. Opened from "Show my icon" it is a page to look at and close:
+     a × at the top goes back to the dashboard, and Retake is the button at the bottom, a white line on black. */
   const Reveal = {
     html() {
       const u = S.user;
       if (!u) return `<section class="reveal"><p class="lede">No badge yet.</p><button class="btn btn--primary" data-go="join">Join Conference</button></section>`;
-      const [a, b] = interestsOf(u), p = CAT[a.id], s = CAT[b.id];
+      const [a, b] = interestsOf(u), p = CAT[a.id], s = CAT[b.id], onboard = !!UI.revealOnboard;
+      const right = onboard ? '<button class="btn btn--text btn--sm reveal__retake" data-act="retake"><u>Retake</u></button>'
+        : `<button class="iconbtn reveal__x" data-go="dashboard" aria-label="Close">${G.close}</button>`;
       return `<section class="reveal${UI.revealPlay ? '' : ' is-done is-still'}" id="reveal" style="--c:${p.color};--c2:${s.color}">
-        ${bar({ onboarding: true, right: '<button class="btn btn--text btn--sm reveal__retake" data-act="retake"><u>Retake</u></button>', cls: 'bar--clear' })}
+        ${bar({ onboarding: true, right, cls: 'bar--clear' })}
         <button class="reveal__stage" data-act="replay" aria-label="Replay the reveal">
           <canvas id="rv" aria-hidden="true"></canvas>
           <span class="reveal__svg">${icon(a.id)}</span>
@@ -666,7 +673,7 @@
         </div>
         <div class="reveal__mix">${mixBar(u.mix, true, true)}</div>
         <div class="reveal__foot">
-          <button class="btn btn--primary" data-go="dashboard">Go to my dashboard ${G.arrow}</button>
+          ${onboard ? `<button class="btn btn--primary" data-go="dashboard">Go to my dashboard ${G.arrow}</button>` : '<button class="btn btn--line" data-act="retake">Retake</button>'}
         </div>
       </section>`;
     },
@@ -686,7 +693,8 @@
       const play = UI.revealPlay;
       UI.revealPlay = false;
       if (play) run();
-      return () => fx && fx.destroy();
+      // leaving it for another page ends the onboarding: from then on this is the page "Show my icon" opens
+      return () => { fx && fx.destroy(); if (current() !== 'icon') UI.revealOnboard = false; };
     },
   };
 
@@ -777,10 +785,12 @@
   const Dashboard = {
     html() {
       const u = S.user;
+      // Profile: the pencil beside the heading opens Edit Profile; Preview Profile, under the badge, opens your own
+      // page in the Community Gallery
       return `${bar()}<section class="dash">
         <h1 class="sr-only">My Dashboard</h1>
         <div class="dash__side">
-        ${secHead('Profile')}
+        ${secHead('Profile', u ? `<button class="iconbtn dash__pen" id="dash-edit" data-act="cb-edit" aria-label="Edit Profile">${G.edit}</button>` : '')}
         ${u ? `<div id="dash-profile">${Dashboard.badge()}</div>` : `<div class="guestcard">
             <p class="lbl">Guest mode</p>
             <h3>You’re browsing without a badge.</h3>
@@ -841,7 +851,7 @@
         </div>
       </div>
       <div class="dash__mix">${mixBar(u.mix, 'tip')}</div>
-      <div class="dash__edit"><button class="btn btn--ghost" id="dash-edit" data-act="cb-edit">${G.edit} Edit Profile</button></div>
+      <div class="dash__preview"><button class="btn btn--ghost" data-go="gallery/person/me">Preview Profile</button></div>
       <div class="dash__ticket"><button class="btn btn--primary" data-act="ticket">${G.qr} Show my ticket</button></div>
       <div class="dash__actions"><button class="btn btn--text btn--sm" data-go="icon">Show my icon</button></div>`;
     },
@@ -883,11 +893,11 @@
         <hr class="cbe__hr">
         ${row('work', cr.images, Creative.MAX_IMAGES, `Work samples (${Creative.MAX_IMAGES} max)`, 'work sample')}
         ${row('personal', cr.personal, Creative.MAX_PERSONAL, `Interest images (${Creative.MAX_PERSONAL} max)`, 'interest image')}
-        <p class="cbe__note">${cr.images.length > 1 ? 'Both rows join your creative badge. The first work sample is your main work: tap another to put it first.' : 'Both rows join your creative badge. Your first work sample is also your main work in the Community Gallery.'}</p>
-        ${main ? `<hr class="cbe__hr">
-        <div class="cbe__field cbe__cover${UI.coverNew ? ' is-new' : ''}" id="cbe-cover"><span class="lbl"><span>Your main work</span><em>Gallery preview</em></span>
+        <hr class="cbe__hr">
+        <button class="cbe__pub" data-act="cb-public" role="switch" aria-checked="${!cr.hidden}"><span>Show Your Work to Public</span><i class="switch" aria-hidden="true"></i></button>
+        ${main && !cr.hidden ? `<div class="cbe__field cbe__cover${UI.coverNew ? ' is-new' : ''}" id="cbe-cover"><span class="lbl"><span>Your main work</span><em>Gallery preview</em></span>
           <div class="cbe__tile"><span class="wtile wtile--demo" style="--k:${window.Works.scaleOf(main)}"><span class="wtile__in"><img class="art" src="${main}" alt="${esc(altOf(main) || 'Your main work')}"></span><span class="wtile__name" id="cbe-cover-name">${esc(u.name)}</span></span></div>
-          <p class="cbe__note">This is how you show in the Community Gallery, under People. <span class="if-hover">Pointing at it shows your name; a click opens your profile.</span><span class="if-touch">A tap on it opens your profile.</span></p></div>` : ''}
+          <p class="cbe__note">This is how you show in the Community Gallery.</p></div>` : ''}
         <div class="cbe__foot"><button class="btn btn--primary" data-act="cb-done">Done</button></div>
       </div>`;
     },
@@ -1218,13 +1228,14 @@
        2. a moment later (TOUR_HOLD) a small panel pops up and explains it.
      On phones the panel sits along the bottom edge and the top bar steps aside, so the framed part has the
      whole screen to itself first. Where the panel then covers the foot of a tall part, the frame stops above
-     it (after a whole item, for a list); and when the step is about something down there (the Edit Profile
-     button under the badge) the page moves up to show it. On wider screens the panel goes beside, below or above
+     it (after a whole item, for a list); and when the step is about something down there (focus: 'bottom')
+     the page moves up to show it. On wider screens the panel goes beside, below or above
      the part. While the tour runs the page underneath can't be used, scrolled or left; Skip (or Escape) ends
      it. It shows once on this device, the first time someone with a badge opens their dashboard.
      The badge itself still answers a tap: on the first step, tapping it turns it over and moves on to the
-     second; on the second, tapping Edit Profile opens the editor for real while the tour steps aside, points
-     at the drawer's close button, and picks up again at the third step once the drawer is closed. */
+     second; on the second, tapping the pencil beside Profile (Edit Profile) opens the editor for real while the
+     tour steps aside, points at the drawer's close button, and picks up again at the third step once the drawer
+     is closed. */
   const tourEl = document.getElementById('tour');
   tourEl && tourEl.addEventListener('click', e => Tour.tap(e));
   tourEl && tourEl.addEventListener('pointermove', e => Tour.hover(e));
@@ -1242,8 +1253,8 @@
       return [
         { els: () => [$('#badge')], flip: false, twist: true, title: 'This is your badge',
           text: `Your interest icons and your name. Save ${n} events from another area and its icon joins. Tap the badge to turn it over.` },
-        { els: () => [$('#badge'), $('.dash__edit')], flip: true, hint: true, focus: 'bottom', title: 'The other side is yours',
-          text: 'Your creative badge. Tap Edit Profile to rewrite your sentence and add images of your work. The first one is your cover in the Community Gallery.' },
+        { els: () => [$('#dash-edit'), $('#badge')], flip: true, hint: true, title: 'The other side is yours',
+          text: 'Your creative badge. Tap the pencil to rewrite your sentence and add images of your work. The first one is your cover in the Community Gallery.' },
         $('#dash-pres') && { els: sec('#dash-pres'), list: true, title: 'My Presentations',
           text: myPresentations().length ? 'Your slots, rooms and what to prepare for each.' : 'Presenting a paper, poster or demo? Link your registration email and your slots show up here.' },
         { els: sec('#dash-sched'), list: true, title: 'My Schedule', text: 'Every event you save lands here, day by day.' },
@@ -1306,7 +1317,7 @@
       const r = Tour.rect(st, f), dy = r ? Tour.aim(r, f) : 0;
       if (Math.abs(dy) > 3) Tour.scroll(dy);
     },
-    // What a tap on the dimmed page reaches while the tour runs: the badge on step 1, Edit Profile on step 2
+    // What a tap on the dimmed page reaches while the tour runs: the badge on step 1, the pencil on step 2
     target(x, y) {
       const hit = (el, pad) => { if (!el) return false; const b = el.getBoundingClientRect(); return x >= b.left - pad && x <= b.right + pad && y >= b.top - pad && y <= b.bottom + pad; };
       if (Tour.i === 0 && hit($('#badge'), 0)) return 'flip';
@@ -1320,7 +1331,7 @@
       else if (t === 'edit') Tour.toEditor();
     },
     hover(e) { if (Tour.on && !Tour.aside) tourEl.style.cursor = Tour.target(e.clientX, e.clientY) ? 'pointer' : ''; },
-    // Step 2, Edit Profile tapped: the real editor drawer opens; the tour fades out of the way and its close button pulses.
+    // Step 2, the pencil (Edit Profile) tapped: the real editor drawer opens; the tour fades out of the way and its close button pulses.
     toEditor() {
       Tour.aside = true;
       const card = $('.tour__card', tourEl); card.classList.remove('is-on'); card.inert = true;
@@ -1623,6 +1634,13 @@
     'cb-add'(el) { const f = $(`[data-file="${el.dataset.kind}"]`); f && f.click(); },
     'cb-rm'(el) { const cr = creativeOf(S.user); (el.dataset.kind === 'personal' ? cr.personal : cr.images).splice(+el.dataset.i, 1); save(); Dashboard.paintEditor(); profileChanged(); },
     // a work sample is tapped: it moves to the front and becomes the main work
+    // Show Your Work to Public, on or off; the switch keeps the focus when the editor is drawn again
+    'cb-public'() {
+      const cr = creativeOf(S.user);
+      cr.hidden = !cr.hidden;
+      save(); Dashboard.paintEditor(); profileChanged();
+      const sw = $('.cbe__pub'); sw && sw.focus({ preventScroll: true });
+    },
     'cb-main'(el) { const list = creativeOf(S.user).images, i = +el.dataset.i; if (list[i]) { list.unshift(list.splice(i, 1)[0]); save(); Dashboard.paintEditor(); profileChanged(); } },
     'cb-role'(el) {
       S.user.role = el.dataset.id; save();
