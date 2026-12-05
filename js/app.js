@@ -30,6 +30,7 @@
     close: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     pin: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.500" r="2.200" fill="currentColor"/></svg>',
     edit: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.500 8.500l-4-4L4 16v4zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    share: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14V4.500M9 6.500l3-3 3 3M8 11H5v9h14v-9h-3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     lock: '<svg class="g" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   };
 
@@ -785,12 +786,12 @@
   const Dashboard = {
     html() {
       const u = S.user;
-      // Profile: the pencil beside the heading opens Edit Profile; Preview Profile, under the badge, opens your own
-      // page in the Community Gallery
+      // Profile: beside the heading, the pencil opens Edit Profile and the share button opens Ready to share;
+      // Preview Profile, under the badge, opens your own page in the Community Gallery
       return `${bar()}<section class="dash">
         <h1 class="sr-only">My Dashboard</h1>
         <div class="dash__side">
-        ${secHead('Profile', u ? `<button class="iconbtn dash__pen" id="dash-edit" data-act="cb-edit" aria-label="Edit Profile">${G.edit}</button>` : '')}
+        ${secHead('Profile', u ? `<span class="dash__tools"><button class="iconbtn dash__tool" id="dash-edit" data-act="cb-edit" aria-label="Edit Profile">${G.edit}</button><button class="iconbtn dash__tool" id="dash-share" data-act="share-open" aria-label="Share">${G.share}</button></span>` : '')}
         ${u ? `<div id="dash-profile">${Dashboard.badge()}</div>` : `<div class="guestcard">
             <p class="lbl">Guest mode</p>
             <h3>You’re browsing without a badge.</h3>
@@ -1650,6 +1651,9 @@
     'cb-reset'() { creativeOf(S.user).bio = ''; save(); Dashboard.paintEditor(); profileChanged(); },
     // Done: on to the share screen (share.js), in the same drawer
     'cb-done'() { const sh = window.APP.share; if (sh && S.user) sh.open(); else closeSheet(); },
+    // the share button beside Profile: Ready to share, straight away, in a drawer of its own, with the badge the
+    // dashboard is showing (the simple side, or the creative side once it is turned over) chosen
+    'share-open'() { const sh = window.APP.share; if (sh && S.user) sh.open(true, UI.flipped ? 'creative' : 'badge'); },
     'cb-shuffle'() {
       const cr = creativeOf(S.user), faces = $$('#cb, #cb-prev');
       cr.seed = cr.seed % 9000 + 1; save();

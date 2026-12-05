@@ -1,4 +1,5 @@
-/* The share screen: where Done in Edit Profile leads, in the same drawer.
+/* The share screen: where Done in Edit Profile leads, in the same drawer, and where the share button beside
+   Profile on the dashboard leads, in a drawer of its own.
 
    It shows the badges and lets them out of the app:
      - both badges side by side, the simple badge and the creative badge, each alone with nothing around it,
@@ -108,7 +109,7 @@
       });
     }));
   }
-  // The drawer arrives at the height Edit Profile had. On a phone it then settles to what this screen needs, so
+  // From Done, the drawer arrives at the height Edit Profile had. On a phone it then settles to what this screen needs, so
   // there is no empty space under the buttons (on a wider screen it is the full height either way).
   function settle() {
     const panel = $('.sheet__panel');
@@ -152,8 +153,11 @@
     const card = $(`.share__card[data-kind="${kind}"]`, root);
     if (scroll && rail && card) rail.scrollTo({ left: centred(rail, card), behavior: window.FX.reduced ? 'auto' : 'smooth' });
   }
-  function open() {
-    A.sheetScreen(html(), 1);
+  // fresh: opened from the dashboard, in a drawer of its own (from Done it slides into Edit Profile's drawer);
+  // kind: the badge to choose first (otherwise the one chosen last time)
+  function open(fresh, kind) {
+    if (kind) st.kind = kind;
+    if (fresh) A.openSheet(html()); else A.sheetScreen(html(), 1);
     const rail = $('#share-rail');
     if (!rail) return;
     settle();

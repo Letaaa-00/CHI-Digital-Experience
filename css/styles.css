@@ -454,10 +454,11 @@ p, li, dd, figcaption { text-wrap: pretty; }
    ====================================================================== */
 .dash { padding-bottom: 40px; }
 .dash__side .sec-h { padding-top: 26px; align-items: center; }
-/* Edit Profile: the pencil, in a round button just beside the Profile heading */
+/* Beside the Profile heading, two round buttons: the pencil (Edit Profile) and share (Ready to share) */
 .dash__side .sec-h h2 { flex: none; }
-.dash__pen { margin: 0; border: 1px solid var(--line-2); }
-.dash__pen:hover { border-color: #fff; }
+.dash__tools { display: flex; gap: 8px; }
+.dash__tool { margin: 0; border: 1px solid var(--line-2); }
+.dash__tool:hover { border-color: #fff; }
 /* Badge — a quiet front (labels, interest icons, name) and the creative collage on its back; a click flips it.
    Sizes inside use cqw so the card scales as one piece. */
 .badge { position: relative; margin: 0 var(--pad); aspect-ratio: .73; container-type: inline-size; perspective: 1500px; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; animation: rise .6s var(--ease) both; }
@@ -1190,7 +1191,9 @@ p, li, dd, figcaption { text-wrap: pretty; }
    proportions, .73 wide to 1 tall.
    ====================================================================== */
 .gallery__head { display: grid; gap: 18px; justify-items: start; padding: 22px var(--pad) 0; }
-.gallery__lede { padding: 14px var(--pad) 0; max-width: calc(60ch + var(--pad) * 2); }
+/* the intro is set in like the count and slider under the segmented control (see .gbar), so that its first
+   letter lines up with "Everyone" and with the control's white capsule */
+.gallery__lede { padding: 14px calc(var(--pad) + 5px) 0; max-width: calc(60ch + var(--pad) * 2 + 10px); }
 /* the People / Groups switch: the map's 3D / 2D pill, set in the page rather than floating over it */
 .seg--inline { position: relative; top: auto; left: auto; z-index: auto; transform: none; }
 .seg a { position: relative; z-index: 1; display: grid; place-items: center; height: 40px; min-width: 104px; padding: 0 18px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-decoration: none; color: var(--text-2); transition: color .25s; }
@@ -1201,7 +1204,8 @@ p, li, dd, figcaption { text-wrap: pretty; }
    While the slider moves, the page is not to be re-anchored under the hand that is dragging it. */
 .gallery[data-view="people"] { overflow-anchor: none; }
 /* the count and the slider are set in from the page's edges by the segmented control's border and padding
-   (1 + 4px), so they line up with its white capsule: the − on the left, the + the same distance in on the right */
+   (1 + 4px), so they line up with its white capsule: the − on the left, the + the same distance in on the right.
+   The intro (.gallery__lede) and the domain chips under it are set in the same way. */
 .gbar { display: grid; gap: 10px; padding: 22px calc(var(--pad) + 5px) 0; }
 .gbar__n { color: #fff; }
 .gbar__n span { margin-left: .5em; color: var(--muted); }
@@ -1255,7 +1259,8 @@ svg.art--h { width: auto; height: 100%; }
 .gfold { overflow: hidden; }
 .gfold__in { padding-bottom: 4px; }
 .gfold .gallery__lede { padding-top: 12px; }
-.gallery .fchips { padding-top: 14px; padding-bottom: 0; }
+/* the domain chips start where the intro's text does (set in like .gbar), on both sides */
+.gallery .fchips { padding: 14px calc(var(--pad) + 5px) 0; scroll-padding: 0 calc(var(--pad) + 5px); }
 .gallery .fchip em { margin-left: -2px; font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); transition: color .2s; }
 .gallery .fchip.is-on em { color: rgba(0, 0, 0, .62); }
 .spec { --rail: 26px; --bh: 58px; position: relative; margin: 0 var(--pad); padding-top: 42px; outline-offset: 6px; }
