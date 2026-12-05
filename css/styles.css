@@ -56,7 +56,9 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .lbl { font: 500 var(--fs-xs)/1.45 var(--sans); letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .dim { color: var(--muted); }
 .display { font-weight: 900; font-size: clamp(40px, 12.5vw, 54px); line-height: .94; letter-spacing: -.035em; text-wrap: balance; }
-.lede { font-size: var(--fs-lg); line-height: 1.38; color: #fff; text-wrap: pretty; }
+/* Main body paragraphs all read like the lede: its size, and white, never toned down to grey. Bold words in
+   them stay bold. (Cards, lists, notes and hints keep their own smaller type.) */
+.lede, .about-s > p:not([class]), .about > p:not([class]), .gallery__lede, .share__lede, .evd__blurb { font-size: var(--fs-lg); line-height: 1.38; color: #fff; text-wrap: pretty; }
 .hint { font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); margin-top: 18px; }
 .link { color: #fff; text-decoration: underline; text-underline-offset: 3px; font-size: var(--fs-sm); }
 .err { color: #ff7a6e; font-size: var(--fs-sm); min-height: 0; margin-top: 8px; }
@@ -276,7 +278,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .evp__go { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: 50%; transition: background .2s, color .2s; }
 .evp__go .g { width: 16px; height: 16px; }
 .evp__row:hover .evp__go { background: #fff; color: #000; }
-.evd__blurb { font-size: var(--fs-md); color: var(--text-2); margin-top: 12px; }
+.evd__blurb { margin-top: 12px; }
 .evd .kv { padding: 16px 0 0; margin-top: 18px; border-top: 1px solid var(--line); }
 /* what helps people take part (captions, transcripts, interpretation, hearing loops): ticked lines, set like the other details */
 .evd__a11y { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -359,7 +361,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .prog i.is-on:nth-child(1) { background: var(--g); } .prog i.is-on:nth-child(2) { background: var(--r); }
 .prog i.is-on:nth-child(3) { background: var(--b); } .prog i.is-on:nth-child(n+4) { background: #fff; }
 .setup__body { flex: 1; padding: 26px var(--pad) 16px; }
-.setup__body .lede { margin-top: 12px; color: var(--text-2); font-size: var(--fs-lg); }
+.setup__body .lede { margin-top: 12px; }
 .setup__foot { position: sticky; bottom: 0; padding: 14px var(--pad) calc(18px + var(--safe-b)); background: linear-gradient(transparent, var(--bg) 26%); }
 .setup__foot .btn { width: 100%; }
 .match { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 14px; background: var(--g); color: #000; font-size: var(--fs-sm); line-height: 1.4; animation: rise .4s var(--ease) both; }
@@ -597,38 +599,18 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .cbe__foot .btn { width: 100%; }
 .sheet__body:has(.cbe__foot) { scroll-padding-bottom: 100px; } /* what is brought into view stops above Done */
 
-/* The share screen (share.js), where Done leads: both badges as pictures to swipe between, a ground for the
-   picture, Download and Share, and the profile they point to. */
+/* The share screen (share.js), where Done leads: both badges side by side, each alone with nothing around it,
+   the chosen one in the middle and the other dimmed beside it (swipe, or click it); then Download and Copy Link. */
 .share { display: flex; flex-direction: column; gap: 16px; }
-.share__lede { margin-top: -8px; color: var(--text-2); }
-/* the two pictures: the chosen one in the middle, the other showing at the edge */
-.share__rail { --cw: min(58vw, 236px); display: flex; gap: 14px; margin: 2px calc(var(--sx) * -1) 0; padding: 4px calc(50% + var(--sx) - var(--cw) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.share__lede { margin-top: -8px; }
+.share__rail { --cw: min(58vw, 260px); display: flex; gap: 14px; margin: 2px calc(var(--sx) * -1) 0; padding: 4px calc(50% + var(--sx) - var(--cw) / 2); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .share__rail::-webkit-scrollbar { display: none; }
-.share__card { flex: none; width: var(--cw); aspect-ratio: 4 / 5; scroll-snap-align: center; background: var(--surface); box-shadow: 0 0 0 1px var(--line-2); opacity: .38; transform: scale(.93); transition: opacity .3s, transform .4s var(--ease); }
+.share__card { flex: none; width: var(--cw); aspect-ratio: .73; scroll-snap-align: center; background: var(--surface); opacity: .38; transform: scale(.93); transition: opacity .3s, transform .4s var(--ease); }
 .share__card.is-on { opacity: 1; transform: none; }
+.share__card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .share__card canvas { display: block; width: 100%; height: 100%; }
-.share__seg { align-self: center; }
-.share[data-kind="creative"] .share__seg i { transform: translateX(100%); }
-.share__grounds { display: flex; justify-content: center; gap: 14px; }
-.share__sw { position: relative; width: 30px; height: 30px; background: var(--c); box-shadow: inset 0 0 0 1px var(--line-2); transition: transform .25s var(--spring); }
-.share__sw::before { content: ''; position: absolute; inset: -7px; }
-.share__sw.is-on { box-shadow: 0 0 0 2px #161616, 0 0 0 4px #fff; transform: scale(.9); }
 .share__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.share__acts.is-one { grid-template-columns: 1fr; }
 .share__acts .btn { padding: 0 16px; }
-.share__h { margin-top: 10px; color: var(--muted); }
-.share__me { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: -6px; padding: 12px 14px 12px 12px; background: var(--surface); border-left: 3px solid var(--c); text-decoration: none; transition: background .2s; }
-.share__me:hover { background: var(--surface-2); }
-.share__thumb { width: 64px; height: 64px; background: #333 center / cover no-repeat; }
-.share__thumb--ico { padding: 12px; background: var(--bg); color: var(--c); }
-.share__who { display: grid; gap: 2px; min-width: 0; }
-.share__who b { font-size: var(--fs-md); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.share__who span { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
-.share__who .share__bio { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--muted); }
-.share__go { display: grid; }
-.share__note { margin-top: -6px; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
-.share__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.share__foot .btn--text { padding: 0 4px; }
 .dash__mix { padding: 16px var(--pad) 0; }
 .dash__preview { padding: 18px var(--pad) 0; }
 .dash__preview .btn, .dash__ticket .btn { width: 100%; }
@@ -1011,7 +993,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
   :root { --fs-2xl: 32px; }
   :root { --pad: 40px; --first-min: 560px; }
   .display { font-size: clamp(56px, 6.4vw, 92px); }
-  .lede { font-size: var(--fs-xl); }
+  .lede, .about-s > p:not([class]), .about > p:not([class]), .gallery__lede, .share__lede, .evd__blurb { font-size: var(--fs-xl); }
   .sec-h { padding-top: 64px; padding-bottom: 22px; }
   .sec-h h2 { font-size: var(--fs-2xl); }
 
@@ -1208,7 +1190,7 @@ p, li, dd, figcaption { text-wrap: pretty; }
    proportions, .73 wide to 1 tall.
    ====================================================================== */
 .gallery__head { display: grid; gap: 18px; justify-items: start; padding: 22px var(--pad) 0; }
-.gallery__lede { padding: 14px var(--pad) 0; max-width: calc(60ch + var(--pad) * 2); color: var(--text-2); }
+.gallery__lede { padding: 14px var(--pad) 0; max-width: calc(60ch + var(--pad) * 2); }
 /* the People / Groups switch: the map's 3D / 2D pill, set in the page rather than floating over it */
 .seg--inline { position: relative; top: auto; left: auto; z-index: auto; transform: none; }
 .seg a { position: relative; z-index: 1; display: grid; place-items: center; height: 40px; min-width: 104px; padding: 0 18px; font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-decoration: none; color: var(--text-2); transition: color .25s; }

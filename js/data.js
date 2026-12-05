@@ -65,7 +65,9 @@
   // (kind: concourse by default, 'core' stairs and escalators, 'room' other meeting rooms, 'outdoor', 'hall').
   // `access` marks the accessible route on each level: the end of its corridor or concourse, by the lifts.
   // `cap` is an approximate capacity (theatre-style seats, or people standing where capKind says so),
-  // estimated from the venue's published figures: 20,574 seated across Halls A–C, about 3,800 in the full ballroom.
+  // estimated from the venue's published figures (about 3,800 in the full ballroom). The exhibit halls are the
+  // exception: each is set at 700 people (a design decision), far under the venue's 20,574 seated across Halls A–C.
+  // How full a room is comes from its share of `cap` (map.js), so a hall that was full is still full.
   // Any room or space may give `pts` (its outline, when it isn't a rectangle; x,y,w,h then just bound it)
   // and `tall` (wall height relative to a meeting room: the exhibit halls rise far above everything else).
   const arc = (cx, cy, rx, ry, a0, a1, n = 10) => Array.from({ length: n + 1 }, (_, i) => {
@@ -91,9 +93,9 @@
       access: { x: 92.5, y: 15, where: 'East end of the passage by Halls D–E', note: 'Step-free entrance from the plaza and lifts to every level' } },
     { id: 'L2', name: 'Level 2', label: 'Exhibit level', plate: { x: 0, y: 0, w: 120, h: 50 },
       rooms: [
-        { id: 'hallA', cap: 6800, code: 'HALL A', name: 'Hall A · Posters', x: 2, y: 15, w: 37, h: 33, tall: 2.6 },
-        { id: 'hallB', cap: 7000, code: 'HALL B', name: 'Hall B · Interactive Demos', x: 41, y: 15, w: 38, h: 33, tall: 2.6 },
-        { id: 'hallC', cap: 6800, code: 'HALL C', name: 'Hall C · Exhibits & Job Fair', x: 81, y: 15, w: 37, h: 33, tall: 2.6 },
+        { id: 'hallA', cap: 700, code: 'HALL A', name: 'Hall A · Posters', x: 2, y: 15, w: 37, h: 33, tall: 2.6 },
+        { id: 'hallB', cap: 700, code: 'HALL B', name: 'Hall B · Interactive Demos', x: 41, y: 15, w: 38, h: 33, tall: 2.6 },
+        { id: 'hallC', cap: 700, code: 'HALL C', name: 'Hall C · Exhibits & Job Fair', x: 81, y: 15, w: 37, h: 33, tall: 2.6 },
       ],
       spaces: [
         { code: 'CONCOURSE', x: 2, y: 2, w: 116, h: 11, pts: [[2, 13], [2, 5], [20, 2], [100, 2], [118, 5], [118, 13]] },

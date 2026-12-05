@@ -1,26 +1,28 @@
 /* The share screen: where Done in Edit Profile leads, in the same drawer.
 
-   It shows what was just made and lets it out of the app:
-     - both badges, side by side to swipe between (or pick with the switch under them): the simple badge and
-       the creative badge, each as the picture that Download saves, on a ground the person chooses;
-     - Download (a PNG) and, where the device offers it, Share (the system's own share sheet, with the picture);
-     - their profile, as the Community Gallery shows it, with a link to open it and a button to copy its address.
+   It shows the badges and lets them out of the app:
+     - both badges side by side, the simple badge and the creative badge, each alone with nothing around it,
+       just as Download saves it: the chosen one in the middle and the other beside it, to swipe to or click;
+     - Download: a PNG of the chosen badge and nothing else, big enough to print and wear;
+     - Copy Link: the address of their profile in the Community Gallery.
 
    The pictures are drawn on a canvas: the creative badge by creative.js (Creative.paint), the simple badge
    here (front), following the .badge rules in styles.css. Nothing is uploaded anywhere: the picture is made
-   on the device and handed to the browser's download or share. */
+   on the device and handed to the browser's download. */
 (function () {
-  const { CAT, BRAND, ROLES } = window.CHI;
+  const { CAT, ROLES } = window.CHI;
   const A = window.APP, Creative = window.Creative;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-  const esc = A.esc;
 
-  // the picture: a 4:5 sheet (it fits a feed and a story) with the badge standing on it
-  const PW = 1080, PH = 1350, M = 60, CW = 760, CH = Math.round(CW / 0.73), CX = (PW - CW) / 2, CY = 150;
+  // The badge at its own proportions (.badge in styles.css). The picture Download saves is 1200 pixels wide,
+  // which is 4 inches at 300 dots per inch: the width of a conference badge, so it prints sharp at the size it
+  // is worn. The screen shows the same drawings, at the size they are shown.
+  const RATIO = 0.73, PW = 1200, PH = Math.round(PW / RATIO);
   const SANS = 'Roboto, system-ui, sans-serif';
   const KINDS = [['badge', 'Badge'], ['creative', 'Creative badge']];
-  const st = { kind: 'badge', ground: 0, run: 0 };
+  const sideName = k => (k === 'creative' ? 'creative badge' : 'badge');
+  const st = { kind: 'badge', run: 0 };
 
   // under the name, on anything made to be passed on: what they do and where. Not their email address, which
   // the badge on their own dashboard shows when they gave no institution.
@@ -28,12 +30,6 @@
   const fonts = () => (document.fonts && document.fonts.load
     ? Promise.all(['500 20px Roboto', '700 20px Roboto', '900 20px Roboto'].map(f => document.fonts.load(f))).catch(() => {}) : Promise.resolve());
   const spacing = (ctx, px) => { try { ctx.letterSpacing = px.toFixed(2) + 'px'; } catch (e) { /* older browsers: no tracking */ } };
-
-  // the grounds on offer: black, then the colours of the person's first interests
-  function grounds() {
-    const u = A.state().user, ids = A.interestsOf(u).slice(0, 2).map(x => x.id);
-    return [{ c: '#0e0e0e', name: 'Black' }].concat(ids.map(id => ({ c: CAT[id].color, name: CAT[id].name })));
-  }
 
   /* ---------- the simple badge, on a canvas ---------- */
   // break text into lines no wider than max; two lines are balanced, as the badge's name is on screen
@@ -85,72 +81,58 @@
     spacing(ctx, 0);
   }
 
-  /* ---------- the whole picture ---------- */
-  async function poster(canvas, kind, ground) {
-    const u = A.state().user, ints = A.interestsOf(u), ink = A.onColor(ground);
+  /* ---------- one side of the badge, filling the canvas ---------- */
+  async function draw(canvas, kind) {
+    const u = A.state().user, ints = A.interestsOf(u), w = canvas.width, h = canvas.height;
     A.creativeOf(u);
     const ctx = canvas.getContext('2d');
     await fonts();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = ground; ctx.fillRect(0, 0, PW, PH);
-    // the mark, top left, as in the app's top bar
-    const yb = M + 46;
-    ctx.fillStyle = ink; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    ctx.font = `900 62px ${SANS}`; spacing(ctx, -2.5);
-    ctx.fillText('CHI', M, yb);
-    let x = M + ctx.measureText('CHI').width + 8;
-    ctx.font = `500 27px ${SANS}`; spacing(ctx, 1);
-    ctx.fillText('27', x, yb);
-    x += ctx.measureText('27').width + 9;
-    [BRAND.g, BRAND.r, BRAND.b].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x, yb - 45 + i * 17, 12, 12); });
-    // small labels in the corners
-    ctx.fillStyle = ink; ctx.font = `500 22px ${SANS}`; spacing(ctx, 22 * 0.08);
-    ctx.textAlign = 'right'; ctx.fillText('MAY 10–14, 2027', PW - M, yb);
-    ctx.fillText('PITTSBURGH, PA', PW - M, PH - M);
-    ctx.textAlign = 'left'; ctx.fillText('FIND ME AT CHI 2027', M, PH - M);
-    spacing(ctx, 0);
-    // the badge
-    if (kind === 'creative') { ctx.fillStyle = '#1e1e1e'; ctx.fillRect(CX, CY, CW, CH); await Creative.paint(ctx, CX, CY, CW, CH, u, ints); }
-    else await front(ctx, CX, CY, CW, CH, u, ints);
+    if (kind === 'creative') { ctx.fillStyle = '#1e1e1e'; ctx.fillRect(0, 0, w, h); await Creative.paint(ctx, 0, 0, w, h, u, ints); }
+    else await front(ctx, 0, 0, w, h, u, ints);
   }
-  // draw both pictures again (a new ground, or the screen has just opened)
-  function paintAll() {
-    const run = ++st.run, g = grounds()[st.ground] || grounds()[0];
+  // both badges, for the screen that has just opened, as sharp as the screen shows them
+  function paint() {
+    const run = ++st.run, card = $('.share__card');
+    if (!card) return Promise.resolve();
+    const w = Math.min(PW, Math.ceil(card.clientWidth * (window.devicePixelRatio || 1))), h = Math.round(w / RATIO);
     return Promise.all(KINDS.map(([k]) => {
       const shown = $(`.share__card[data-kind="${k}"] canvas`);
       if (!shown) return null;
       // drawn off screen first, so the card never shows a half-made picture
-      const c = document.createElement('canvas'); c.width = PW; c.height = PH;
-      return poster(c, k, g.c).then(() => { if (run === st.run && shown.isConnected) shown.getContext('2d').drawImage(c, 0, 0); });
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      return draw(c, k).then(() => {
+        if (run !== st.run || !shown.isConnected) return;
+        shown.width = w; shown.height = h;
+        shown.getContext('2d').drawImage(c, 0, 0);
+      });
     }));
+  }
+  // The drawer arrives at the height Edit Profile had. On a phone it then settles to what this screen needs, so
+  // there is no empty space under the buttons (on a wider screen it is the full height either way).
+  function settle() {
+    const panel = $('.sheet__panel');
+    if (!panel || !panel.style.height) return;
+    const from = panel.offsetHeight;
+    panel.style.height = '';
+    const to = panel.offsetHeight;
+    if (Math.abs(to - from) < 2 || window.FX.reduced) return;
+    panel.style.height = from + 'px';
+    void panel.offsetHeight;
+    panel.style.transition = 'transform .42s var(--ease), height .38s var(--ease)';
+    panel.style.height = to + 'px';
+    setTimeout(() => { panel.style.height = ''; panel.style.transition = ''; }, 420);
   }
 
   /* ---------- the screen ---------- */
   function html() {
-    // the profile card shows what the gallery shows: no work when "Show Your Work to Public" is off
-    const u = A.state().user, cr = A.creativeOf(u), ints = A.interestsOf(u), gs = grounds(), main = cr.hidden ? '' : cr.images[0];
-    const canSend = !!(navigator.share && navigator.canShare && window.File);
-    st.ground = Math.min(st.ground, gs.length - 1);
     return `<div class="share" data-kind="${st.kind}">
       <h2>Ready to share</h2>
       <p class="share__lede">Save a badge as an image, or send people to your profile.</p>
-      <div class="share__rail" id="share-rail" aria-label="Your badges">${KINDS.map(([k, name]) => `<button class="share__card${k === st.kind ? ' is-on' : ''}" data-act="share-kind" data-kind="${k}" aria-label="${name}"><canvas width="${PW}" height="${PH}"></canvas></button>`).join('')}</div>
-      <div class="seg seg--inline share__seg" role="group" aria-label="Which badge">${KINDS.map(([k, name]) => `<button class="${k === st.kind ? 'is-on' : ''}" data-act="share-kind" data-kind="${k}" aria-pressed="${k === st.kind}">${name}</button>`).join('')}<i></i></div>
-      <div class="share__grounds" role="radiogroup" aria-label="Background">${gs.map((g, i) => `<button class="share__sw${i === st.ground ? ' is-on' : ''}" style="--c:${g.c}" role="radio" aria-checked="${i === st.ground}" data-act="share-ground" data-i="${i}" aria-label="${g.name}" title="${g.name}"></button>`).join('')}</div>
-      <div class="share__acts${canSend ? '' : ' is-one'}">
-        <button class="btn btn--primary" data-act="share-save">${DOWN} Download</button>
-        ${canSend ? `<button class="btn btn--ghost" data-act="share-send">Share</button>` : ''}
-      </div>
-      <p class="lbl share__h">Your profile</p>
-      <a class="share__me" href="#/gallery/person/me" data-go="gallery/person/me" style="--c:${CAT[ints[0].id].color}">
-        ${main ? `<span class="share__thumb" style="background-image:url(${main})"></span>` : `<span class="share__thumb share__thumb--ico">${A.icon(ints[0].id)}</span>`}
-        <span class="share__who"><b>${esc(u.name)}</b><span>${esc(subLine(u))}</span><span class="share__bio">${esc(Creative.bioText(u, ints))}</span></span>
-        <span class="share__go">${A.G.arrow}</span>
-      </a>
-      <p class="share__note">${cr.hidden ? 'Your work is hidden from the Community Gallery.' : main ? 'Your main work is your cover in the Community Gallery.' : 'Add a work sample and it becomes your cover in the Community Gallery.'}</p>
-      <div class="share__foot">
-        <button class="btn btn--ghost btn--sm" data-act="share-copy">${LINK} Copy profile link</button>
-        <button class="btn btn--text btn--sm" data-act="share-edit"><u>Keep editing</u></button>
+      <div class="share__rail" id="share-rail" role="group" aria-label="Your badges">${KINDS.map(([k, name]) => `<button class="share__card${k === st.kind ? ' is-on' : ''}" data-act="share-kind" data-kind="${k}" aria-pressed="${k === st.kind}" aria-label="${name}"><canvas width="73" height="100"></canvas></button>`).join('')}</div>
+      <div class="share__acts">
+        <button class="btn btn--primary" data-act="share-save">${DOWN} Download<span class="sr-only" id="share-side"> the ${sideName(st.kind)}</span></button>
+        <button class="btn btn--ghost" data-act="share-copy">${LINK} Copy Link</button>
       </div>
     </div>`;
   }
@@ -159,14 +141,14 @@
 
   // how far the rail must be scrolled for a card to stand in its middle
   const centred = (rail, card) => { const R = rail.getBoundingClientRect(), c = card.getBoundingClientRect(); return rail.scrollLeft + c.left + c.width / 2 - R.left - rail.clientWidth / 2; };
-  // the card nearest the middle of the rail is the one chosen; the switch under it follows, and leads
+  // the card nearest the middle of the rail is the chosen one, and the one Download saves
   function choose(kind, scroll) {
     const root = $('.share'), rail = $('#share-rail');
     if (!root) return;
     st.kind = kind;
     root.dataset.kind = kind;
-    $$('.share__card', root).forEach(c => c.classList.toggle('is-on', c.dataset.kind === kind));
-    $$('.share__seg button', root).forEach(b => { const on = b.dataset.kind === kind; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $$('.share__card', root).forEach(c => { const on = c.dataset.kind === kind; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); });
+    const side = $('#share-side'); if (side) side.textContent = ' the ' + sideName(kind);
     const card = $(`.share__card[data-kind="${kind}"]`, root);
     if (scroll && rail && card) rail.scrollTo({ left: centred(rail, card), behavior: window.FX.reduced ? 'auto' : 'smooth' });
   }
@@ -174,6 +156,7 @@
     A.sheetScreen(html(), 1);
     const rail = $('#share-rail');
     if (!rail) return;
+    settle();
     choose(st.kind, false);
     const card = $(`.share__card[data-kind="${st.kind}"]`);
     if (card) rail.scrollLeft = centred(rail, card);
@@ -181,32 +164,28 @@
     rail.addEventListener('scroll', () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (performance.now() < quiet || !rail.isConnected) return; // the rail is on its way to the card the switch asked for
+        if (performance.now() < quiet || !rail.isConnected) return; // the rail is on its way to the card that was clicked
         const mid = rail.getBoundingClientRect().left + rail.clientWidth / 2, off = c => { const r = c.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid); };
         const near = $$('.share__card', rail).sort((a, b) => off(a) - off(b))[0];
         if (near && near.dataset.kind !== st.kind) choose(near.dataset.kind, false);
       }, 70);
     }, { passive: true });
     rail._hold = () => { quiet = performance.now() + 600; };
-    paintAll();
+    paint();
   }
 
   const fileName = () => `chi27-${st.kind === 'creative' ? 'creative-badge' : 'badge'}-${String(A.state().user.name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'me'}.png`;
-  // the chosen picture, freshly drawn at full size
+  // the chosen badge, freshly drawn at full size
   async function blob() {
     const c = document.createElement('canvas'); c.width = PW; c.height = PH;
-    await poster(c, st.kind, (grounds()[st.ground] || grounds()[0]).c);
+    await draw(c, st.kind);
     return new Promise(res => c.toBlob(res, 'image/png'));
   }
   const profileURL = () => location.href.split('#')[0] + '#/gallery/person/me';
 
   Object.assign(A.actions, {
+    // a click on a badge chooses it, and brings it to the middle
     'share-kind'(el) { const rail = $('#share-rail'); rail && rail._hold && rail._hold(); choose(el.dataset.kind, true); },
-    'share-ground'(el) {
-      st.ground = +el.dataset.i;
-      $$('.share__sw').forEach((b, i) => { const on = i === st.ground; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
-      paintAll();
-    },
     async 'share-save'() {
       const b = await blob();
       if (!b) { A.toast('That image could not be made on this device'); return; }
@@ -216,20 +195,12 @@
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       A.toast(`${st.kind === 'creative' ? 'Creative badge' : 'Badge'} downloaded`);
     },
-    async 'share-send'() {
-      const b = await blob();
-      if (!b) { A.toast('That image could not be made on this device'); return; }
-      const file = new File([b], fileName(), { type: 'image/png' });
-      if (!navigator.canShare({ files: [file] })) { A.toast('This device can’t share images from here. Download it instead.'); return; }
-      try { await navigator.share({ files: [file], title: 'My CHI 2027 badge' }); } catch (e) { /* the share sheet was closed */ }
-    },
     async 'share-copy'() {
       const url = profileURL();
       try { await navigator.clipboard.writeText(url); A.toast('Profile link copied'); }
       catch (e) { window.prompt('Copy your profile link', url); }
     },
-    'share-edit'() { A.editProfile(); },
   });
 
-  A.share = { open, poster, SIZE: [PW, PH] };
+  A.share = { open };
 })();
